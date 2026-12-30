@@ -13,8 +13,8 @@ together with its own versioning, release and container workflows.
 
 | | |
 |---|---|
-| Upstream base | Nginx UI **v3.3.0** (`internal/version/upstream.go`) |
-| Version | **0.4.0** (`VERSION`) |
+| Upstream base | Nginx UI **v3.6.1** (`internal/version/upstream.go`) |
+| Version | **0.5.0** (`VERSION`) |
 | License | AGPL-3.0 (`LICENSE`) |
 
 General documentation of the Nginx UI interface — sites, streams, upstreams, certificates, plugins,
@@ -99,6 +99,9 @@ specific to this fork.
   are not in the image. `Dockerfile.alpine` and `Dockerfile.trixie` build the controller image from
   source (frontend, static backend and the bundled DNS-01 plugin); `Dockerfile` remains the
   prepared-context image definition.
+- The Dockerfiles pull every base image through the internal registry mirror: `BASE_REGISTRY`
+  defaults to `r.fchscastle.com` (`FROM ${BASE_REGISTRY}/library/...`) and CI also injects it. Build
+  against Docker Hub directly with `--build-arg BASE_REGISTRY=docker.io`.
 - `install-central.sh` installs the controller and/or an agent on Linux (systemd, OpenRC or SysV
   init): `-c` controller only, `-a` agent only, both by default. It configures the controller on
   `--controller-port` (default 9000) and the agent on `--agent-port` (default 9001) as
@@ -350,7 +353,7 @@ Remotes:
 
 ```shell
 git fetch upstream --tags
-git merge upstream/dev      # or a release tag, e.g. v3.3.0
+git merge upstream/dev      # or a release tag, e.g. v3.6.1
 ```
 
 When resolving conflicts, keep the Lite behavior and take upstream's new work:
