@@ -16,7 +16,7 @@ ARG S6_OVERLAY_VERSION=3.2.1.0
 # ---------------------------------------------------------------------------
 # Frontend: build app/dist, which the backend embeds with go:embed.
 # ---------------------------------------------------------------------------
-ARG BASE_REGISTRY=r.fchscastle.com
+ARG BASE_REGISTRY=docker.io
 FROM --platform=$BUILDPLATFORM ${BASE_REGISTRY}/library/node:22-bookworm AS frontend
 ARG NPM_REGISTRY=
 WORKDIR /src

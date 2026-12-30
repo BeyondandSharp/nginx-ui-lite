@@ -99,9 +99,10 @@ specific to this fork.
   are not in the image. `Dockerfile.alpine` and `Dockerfile.trixie` build the controller image from
   source (frontend, static backend and the bundled DNS-01 plugin); `Dockerfile` remains the
   prepared-context image definition.
-- The Dockerfiles pull every base image through the internal registry mirror: `BASE_REGISTRY`
-  defaults to `r.fchscastle.com` (`FROM ${BASE_REGISTRY}/library/...`) and CI also injects it. Build
-  against Docker Hub directly with `--build-arg BASE_REGISTRY=docker.io`.
+- Every Dockerfile takes its base images from `${BASE_REGISTRY}/library/...`; `BASE_REGISTRY`
+  defaults to `docker.io`, so a plain local build uses Docker Hub. Set `BASE_REGISTRY` in the runner
+  environment (or `--build-arg BASE_REGISTRY=r.fchscastle.com`) to pull through the internal
+  registry mirror.
 - `install-central.sh` installs the controller and/or an agent on Linux (systemd, OpenRC or SysV
   init): `-c` controller only, `-a` agent only, both by default. It configures the controller on
   `--controller-port` (default 9000) and the agent on `--agent-port` (default 9001) as

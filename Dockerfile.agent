@@ -14,7 +14,7 @@ ARG NGINX_VERSION=alpine-slim
 # out. The runtime stage loads all three with `nginx -t` and fails the build
 # if the nginx versions of the two images ever drift apart.
 # ---------------------------------------------------------------------------
-ARG BASE_REGISTRY=r.fchscastle.com
+ARG BASE_REGISTRY=docker.io
 FROM ${BASE_REGISTRY}/library/nginx:alpine AS modules
 
 # ---------------------------------------------------------------------------

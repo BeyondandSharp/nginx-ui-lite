@@ -80,9 +80,9 @@ Nginx UI 界面本身的通用文档（站点、Stream、上游、证书、插�
   账户（端口 80、443、9000）。镜像基于 `nginx:alpine-slim`，只保留 njs 与 image-filter 两个动态模块，
   不含 geoip、xslt 和 acme。`Dockerfile.alpine` 与 `Dockerfile.trixie` 从源码构建控制端镜像（前端、
   静态后端以及内置的 DNS-01 插件）；`Dockerfile` 仍是面向预构建上下文的镜像定义。
-- Dockerfile 的基础镜像统一从内网 registry mirror 拉取：`BASE_REGISTRY` 默认 `r.fchscastle.com`
-  （`FROM ${BASE_REGISTRY}/library/...`），CI 也会注入该参数；需要直连 Docker Hub 时可加
-  `--build-arg BASE_REGISTRY=docker.io`。
+- Dockerfile 的基础镜像统一写成 `${BASE_REGISTRY}/library/...`；`BASE_REGISTRY` 默认
+  `docker.io`，本地直接构建走官方 Docker Hub。在 runner 环境变量里设置 `BASE_REGISTRY`
+  （或传入 `--build-arg BASE_REGISTRY=r.fchscastle.com`）即可走内网 registry mirror。
 - `install-central.sh` 在 Linux 上安装控制端和/或 Agent（支持 systemd、OpenRC、SysV init）：`-c`
   只装控制端，`-a` 只装 Agent，默认两者都装。控制端默认端口 9000（`--controller-port`），Agent 默认端口
   9001（`--agent-port`），以 `nginx-ui --config .../app.ini agent serve` 运行；两者装在同一台主机时会自动
