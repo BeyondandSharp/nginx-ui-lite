@@ -113,12 +113,12 @@ GitHub) follow the `HTTP_PROXY` / `HTTPS_PROXY` build arguments.
 
 ## Release hooks
 
-- `release/tag-filter` limits the promote candidates to this repository's own
-  tags (unprefixed semver, e.g. `0.5.0`). Upstream tags (for example `v3.3.0`)
-  are reachable from the fork's history and would otherwise be the newest
-  semver tag, so promote would look for a nonexistent Release, skip, and leave
-  the Lite Pre-release unpromoted. One regular expression per line; tag names
-  are matched as-is.
+- Promote candidates follow the promoted branch's first-parent line plus this
+  repository's `release/tag-filter`: only Lite tags (unprefixed semver, e.g.
+  `0.5.0`) on `main`/`master`/`dev` count. Upstream tags (`v3.x`) arrive through
+  merged upstream branches and must not shadow Lite releases; the filter keeps
+  their names out even if a merge makes them reachable. One regular expression
+  per line; tag names are matched as-is.
 - The version is set in `VERSION` only. `scripts/sync-version.sh` copies it
   into `app/package.json` and the Helm chart; the root `dev` and `build`
   scripts run it first, and `vite-plugin-build-id` then writes
