@@ -93,6 +93,7 @@ injects, and keep the image's own defaults when an argument is empty:
 
 | Build argument | Comes from | Used for |
 |---|---|---|
+| `BASE_REGISTRY` | `BASE_REGISTRY` build arg (`r.fchscastle.com` in CI; Dockerfiles default to it) | all `FROM` base images (`${BASE_REGISTRY}/library/...`), so BuildKit pulls them from the mirror |
 | `NPM_REGISTRY` | `NPM_PROXY` (when it is a registry) | `npm install -g bun`, `bun install` |
 | `GOPROXY` | `GOPROXY` | `go mod download` and the Go builds |
 | `APK_PROXY` | `APK_REPO`, else the apt mirror | `apk add` in the Alpine image (`<root>/alpine/v<major>.<minor>/{main,community}`) |

@@ -14,13 +14,14 @@ ARG NGINX_VERSION=alpine-slim
 # out. The runtime stage loads all three with `nginx -t` and fails the build
 # if the nginx versions of the two images ever drift apart.
 # ---------------------------------------------------------------------------
-FROM nginx:alpine AS modules
+ARG BASE_REGISTRY=r.fchscastle.com
+FROM ${BASE_REGISTRY}/library/nginx:alpine AS modules
 
 # ---------------------------------------------------------------------------
 # Agent: a static, cgo-free binary. It is compiled on BUILDPLATFORM and
 # cross-compiled for the target platform; the final stage never compiles.
 # ---------------------------------------------------------------------------
-FROM --platform=$BUILDPLATFORM golang:1.27-bookworm AS build
+FROM --platform=$BUILDPLATFORM ${BASE_REGISTRY}/library/golang:1.27-bookworm AS build
 ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION=
@@ -54,7 +55,7 @@ RUN set -eux; \
 # an agent service instead of the UI. APK_PROXY rewrites the package sources
 # exactly like the other variants; unset keeps the image's own repositories.
 # ---------------------------------------------------------------------------
-FROM nginx:${NGINX_VERSION}
+FROM ${BASE_REGISTRY}/library/nginx:${NGINX_VERSION}
 ARG TARGETOS
 ARG TARGETARCH
 ARG TARGETVARIANT

@@ -9,7 +9,8 @@
 #   GOWORK=off CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build -trimpath \
 #     -tags=jsoniter -ldflags "-s -w" -o nginx-ui-linux-amd64/nginx-ui main.go
 ARG NGINX_VERSION=latest
-FROM nginx:${NGINX_VERSION}
+ARG BASE_REGISTRY=r.fchscastle.com
+FROM ${BASE_REGISTRY}/library/nginx:${NGINX_VERSION}
 ARG TARGETOS
 ARG TARGETARCH
 ARG TARGETVARIANT

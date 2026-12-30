@@ -16,7 +16,8 @@ ARG S6_OVERLAY_VERSION=3.2.1.0
 # ---------------------------------------------------------------------------
 # Frontend: build app/dist, which the backend embeds with go:embed.
 # ---------------------------------------------------------------------------
-FROM --platform=$BUILDPLATFORM node:22-bookworm AS frontend
+ARG BASE_REGISTRY=r.fchscastle.com
+FROM --platform=$BUILDPLATFORM ${BASE_REGISTRY}/library/node:22-bookworm AS frontend
 ARG NPM_REGISTRY=
 WORKDIR /src
 
@@ -51,7 +52,7 @@ RUN bun run build
 # plugin marketplace). It has no platform-specific input, so it is built once
 # and shared by every target platform instead of being rebuilt per platform.
 # ---------------------------------------------------------------------------
-FROM --platform=$BUILDPLATFORM golang:1.27-bookworm AS bootstrap
+FROM --platform=$BUILDPLATFORM ${BASE_REGISTRY}/library/golang:1.27-bookworm AS bootstrap
 ARG GOPROXY=
 
 WORKDIR /src
@@ -74,7 +75,7 @@ RUN set -eux; \
 # Backend: compile a statically linked nginx-ui for the target platform with
 # the musl cross toolchain.
 # ---------------------------------------------------------------------------
-FROM --platform=$BUILDPLATFORM golang:1.27-bookworm AS build
+FROM --platform=$BUILDPLATFORM ${BASE_REGISTRY}/library/golang:1.27-bookworm AS build
 ARG TARGETOS
 ARG TARGETARCH
 ARG TARGETVARIANT
@@ -165,7 +166,7 @@ COPY --from=build /out/ /out/
 # ---------------------------------------------------------------------------
 # Runtime image. Steps below mirror the runtime part of `Dockerfile`.
 # ---------------------------------------------------------------------------
-FROM nginx:${NGINX_VERSION}
+FROM ${BASE_REGISTRY}/library/nginx:${NGINX_VERSION}
 ARG TARGETOS
 ARG TARGETARCH
 ARG TARGETVARIANT
