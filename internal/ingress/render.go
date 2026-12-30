@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -34,6 +35,11 @@ var supportsHTTP2Directive = func() bool {
 	atLeast, ok := nginx.CoreVersionAtLeast(1, 25, 1)
 	return ok && atLeast
 }
+
+// renderTargetGOOS returns the operating system of the nginx this node manages.
+// Sync nodes receive the same content, whatever system they run. It is a
+// variable so tests can render for another system.
+var renderTargetGOOS = nginx.TargetGOOS
 
 // challengeLocation returns the ACME HTTP-01 location. The template uses a
 // regex location, which a `^~` route prefix such as `/` would shadow, so the
@@ -183,15 +189,42 @@ func tlsActive(spec *model.IngressSpec, cert CertState) bool {
 	return spec.TLS.Mode != model.IngressTLSModeNone && cert.Ready
 }
 
+// reWindowsPath matches an ordinary Windows file path: an optional drive, then
+// no control or format characters, none of the characters Windows refuses in
+// file names, and none that nginx reads as syntax.
+var reWindowsPath = regexp.MustCompile(`^(?:[A-Za-z]:[\\/])?[^\pC<>:"|?*;{}'#$]+$`)
+
+// certificatePathParam writes a certificate or key path as one nginx parameter
+// for a target running goos. It returns false for a path that cannot be
+// written safely.
+func certificatePathParam(goos, path string) (string, bool) {
+	if goos != "windows" {
+		return path, internalTemplate.IsSafeNginxToken(path) && !strings.ContainsAny(path, `"'#\`)
+	}
+	if !internalTemplate.IsSafeNginxValue(path) || !reWindowsPath.MatchString(path) {
+		return "", false
+	}
+	param := nginx.PathParamFor(goos, path)
+	// PathParamFor keeps the backslashes of a path it cannot convert without
+	// changing the file it names, and "//./" starts a device name.
+	if strings.Contains(param, `\`) || strings.HasPrefix(strings.TrimPrefix(param, `"`), "//./") {
+		return "", false
+	}
+	return param, true
+}
+
 func buildSite(ing *model.Ingress, hosts []string, opts RenderOptions) (*nginx.NgxConfig, error) {
 	spec := &ing.Spec
 	serverName := strings.Join(hosts, " ")
 	tls := tlsActive(spec, opts.Cert)
 	if tls {
-		for _, path := range []string{opts.Cert.CertPath, opts.Cert.KeyPath} {
-			if !internalTemplate.IsSafeNginxToken(path) || strings.ContainsAny(path, `"'#\`) {
-				return nil, cosy.WrapErrorWithParams(ErrCertNotReady, "certificate path "+strconv.Quote(path)+" cannot be used in nginx")
+		goos := renderTargetGOOS()
+		for _, path := range []*string{&opts.Cert.CertPath, &opts.Cert.KeyPath} {
+			param, ok := certificatePathParam(goos, *path)
+			if !ok {
+				return nil, cosy.WrapErrorWithParams(ErrCertNotReady, "certificate path "+strconv.Quote(*path)+" cannot be used in nginx")
 			}
+			*path = param
 		}
 	}
 
@@ -268,8 +301,13 @@ func buildSiteHeader(ing *model.Ingress) string {
 	// Apply reads this line back to delete the upstream files of removed
 	// backends by their exact names.
 	b.WriteString(upstreamsMarker + strings.Join(upstreamNames(ing), " ") + "\n")
-	if usesWebSocket(&ing.Spec) {
-		fmt.Fprintf(&b, "map $http_upgrade $%s_connection {\n    default upgrade;\n    '' close;\n}\n", zone)
+	if usesWebSocket(&ing.Spec, false) {
+		fmt.Fprintf(&b, "map $http_upgrade $%s {\n    default upgrade;\n    '' close;\n}\n", connectionVariable(ing.Name, false))
+	}
+	if usesWebSocket(&ing.Spec, true) {
+		// "close" would end the connection after every plain request and leave
+		// the backend's keepalive nothing to reuse.
+		fmt.Fprintf(&b, "map $http_upgrade $%s {\n    default upgrade;\n    '' '';\n}\n", connectionVariable(ing.Name, true))
 	}
 	if rl := ing.Spec.Policy.RateLimit; rl != nil {
 		fmt.Fprintf(&b, "limit_req_zone $binary_remote_addr zone=%s:%s rate=%dr/s;\n", zone, limitReqZoneSize, rl.RPS)
@@ -290,13 +328,37 @@ func upstreamNames(ing *model.Ingress) []string {
 	return names
 }
 
-func usesWebSocket(spec *model.IngressSpec) bool {
+// usesWebSocket reports whether a websocket route goes to a backend that keeps
+// connections alive (keepalive true), or to one that does not. The two need
+// different Connection maps.
+func usesWebSocket(spec *model.IngressSpec, keepalive bool) bool {
 	for _, r := range spec.Routes {
-		if r.WebSocket {
+		if r.WebSocket && backendKeepsAlive(spec, r.Backend) == keepalive {
 			return true
 		}
 	}
 	return false
+}
+
+func backendKeepsAlive(spec *model.IngressSpec, name string) bool {
+	for i := range spec.Backends {
+		if spec.Backends[i].Name == name {
+			return spec.Backends[i].Keepalive > 0
+		}
+	}
+	return false
+}
+
+// connectionVariable names the variable that holds the Connection header of a
+// websocket route. nginx refuses a configuration whose variable names do not
+// fit variables_hash_bucket_size, so the keepalive suffix is no longer than the
+// other one. It does not end in "_connection" either: the ingresses "a" and
+// "a-keepalive" would then share a variable.
+func connectionVariable(name string, keepalive bool) string {
+	if keepalive {
+		return zoneName(name) + "_keepalive"
+	}
+	return zoneName(name) + "_connection"
 }
 
 // buildRouteLocations renders one location per route, sorted by prefix.
@@ -360,7 +422,7 @@ func buildRouteContent(name string, spec *model.IngressSpec, r model.IngressRout
 	d.add("proxy_set_header", "X-Forwarded-Proto", "$scheme")
 	if r.WebSocket {
 		d.add("proxy_set_header", "Upgrade", "$http_upgrade")
-		d.add("proxy_set_header", "Connection", "$"+zoneName(name)+"_connection")
+		d.add("proxy_set_header", "Connection", "$"+connectionVariable(name, backendKeepsAlive(spec, r.Backend)))
 	} else {
 		// An empty Connection header lets upstream keepalive reuse connections.
 		d.add("proxy_set_header", "Connection", `""`)

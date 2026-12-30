@@ -21,6 +21,7 @@ import {
   GeoLiteSettings,
   HealthCheckSettings,
   HTTPSettings,
+  InspectSettings,
   LogrotateSettings,
   NginxSettings,
   NodeSettings,
@@ -59,6 +60,7 @@ const sectionComponents: Record<PreferenceSectionKey, Component> = {
   terminal: TerminalSettings,
   logrotate: LogrotateSettings,
   geolite: GeoLiteSettings,
+  inspect: InspectSettings,
 }
 
 const systemSettingsStore = useSystemSettingsStore()

@@ -227,11 +227,9 @@ msgstr ""
 "الحصول على الشهادة له، مع دعم النطاقات المتعددة."
 
 msgid ""
-"The certificate for the domain is checked every 30 minutes and renewed when "
-"its remaining validity reaches the threshold configured in settings."
-msgstr ""
-"يتم فحص شهادة النطاق كل 30 دقيقة ويتم تجديدها عندما تصل صلاحيتها المتبقية "
-"إلى الحد المحدد في الإعدادات."
+"The certificate for the domain is checked every 30 minutes and renewed as "
+"configured in the certificate settings."
+msgstr "يتم فحص شهادة النطاق كل 30 دقيقة وتجديدها وفقًا لإعدادات الشهادات."
 
 msgid ""
 "Make sure you have configured a reverse proxy for .well-known directory to "
@@ -523,6 +521,12 @@ msgstr "لا يوجد ملف مطابق للبحث"
 msgid "Not used"
 msgstr "غير مستخدم"
 
+msgid "No compatible DNS plugins are available to install."
+msgstr "لا تتوفر إضافات DNS متوافقة للتثبيت."
+
+msgid "Failed to load the plugin marketplace"
+msgstr "فشل تحميل سوق الإضافات"
+
 msgid "not installed"
 msgstr "غير مثبتة"
 
@@ -588,6 +592,12 @@ msgstr "تفعيل الإضافة"
 
 msgid "Go to System > Plugins"
 msgstr "انتقل إلى النظام > الإضافات"
+
+msgid "Select plugin"
+msgstr "اختر إضافة"
+
+msgid "Continue"
+msgstr "متابعة"
 
 msgid "Name cannot be empty"
 msgstr "لا يمكن أن يكون الاسم فارغًا"
@@ -732,6 +742,27 @@ msgstr "تم اختبار ملف التكوين بنجاح"
 
 msgid "Warning"
 msgstr "تحذير"
+
+msgid ""
+"Nginx cannot start while this domain is unknown, so every site is affected. "
+"Start the missing server, disable this configuration, or use an upstream "
+"group that looks up domains while running."
+msgstr ""
+"لا يمكن لـ Nginx أن يبدأ ما دام هذا النطاق غير معروف، ولذلك تتأثر جميع "
+"المواقع. شغّل الخادم المفقود، أو عطّل هذا الإعداد، أو استخدم مجموعة upstream "
+"تبحث عن النطاقات أثناء التشغيل."
+
+msgid "Open %{name}"
+msgstr "فتح %{name}"
+
+msgid "Disable %{name} and reload Nginx?"
+msgstr "تعطيل %{name} وإعادة تحميل Nginx؟"
+
+msgid "Disable"
+msgstr "تعطيل"
+
+msgid "Disable %{name}"
+msgstr "تعطيل %{name}"
 
 msgid "Drag to reorder"
 msgstr "اسحب لإعادة الترتيب"
@@ -1196,14 +1227,8 @@ msgstr "توجيهات"
 msgid "Saved successfully"
 msgstr "تم الحفظ بنجاح"
 
-msgid "Server name is controlled by linked DNS record"
-msgstr "اسم الخادم يخضع لسجل DNS المرتبط"
-
 msgid "Are you sure you want to remove this directive?"
 msgstr "هل أنت متأكد أنك تريد إزالة هذا التوجيه؟"
-
-msgid "Cannot delete server_name while DNS is linked. Clear DNS link first."
-msgstr "لا يمكن حذف server_name أثناء ارتباط DNS. قم بمسح ارتباط DNS أولاً."
 
 msgid "Comments"
 msgstr "تعليقات"
@@ -1357,6 +1382,9 @@ msgstr "لا يحتوي هذا الموقع على أي مواقع حتى الآ
 
 msgid "Done"
 msgstr "تم"
+
+msgid "Unavailable"
+msgstr "غير متاح"
 
 msgid "Unknown"
 msgstr "غير معروف"
@@ -1538,6 +1566,16 @@ msgstr ""
 "شهادة %{name} مخزنة الآن في %{path}، وجّه المواقع التي تحمّل %{previous_path} "
 "إليها"
 
+msgid "Old Certificate Not Revoked"
+msgstr "لم يتم إبطال الشهادة القديمة"
+
+msgid ""
+"The new certificate %{name} was issued, but the old one could not be revoked "
+"and may stay valid until it expires: %{error}"
+msgstr ""
+"تم إصدار الشهادة الجديدة %{name}، لكن تعذر إبطال الشهادة القديمة وقد تظل "
+"صالحة حتى تنتهي صلاحيتها: %{error}"
+
 msgid "Sync Certificate Error"
 msgstr "خطأ في مزامنة الشهادة"
 
@@ -1601,6 +1639,16 @@ msgid ""
 msgstr ""
 "فترة التجديد البالغة %{days} يومًا طويلة جدًا بالنسبة إلى الشهادات الصالحة "
 "لمدة %{validity} يومًا التي يصدرها Let's Encrypt ابتداءً من %{date}"
+
+msgid "Certificate Renewal Too Frequent"
+msgstr "تجديد الشهادات متكرر جدًا"
+
+msgid ""
+"Certificates renew %{days} days after they were issued, which can run into "
+"the Let's Encrypt rate limits"
+msgstr ""
+"يتم تجديد الشهادات بعد %{days} يومًا من إصدارها، مما قد يؤدي إلى بلوغ حدود "
+"المعدل لدى Let's Encrypt"
 
 msgid "Sync Password File Success"
 msgstr "تمت مزامنة ملف كلمات المرور بنجاح"
@@ -2225,9 +2273,6 @@ msgstr "تم إعداد MFA. احفظ رموز الاسترداد قبل الم�
 msgid "Download"
 msgstr "تنزيل"
 
-msgid "Continue"
-msgstr "متابعة"
-
 msgid "MFA session expired. Please sign in again."
 msgstr "انتهت صلاحية جلسة MFA. يرجى تسجيل الدخول مرة أخرى."
 
@@ -2390,60 +2435,6 @@ msgstr ""
 
 msgid "Failed to get performance data"
 msgstr "فشل في الحصول على بيانات الأداء"
-
-msgid "Worker Processes"
-msgstr "عمليات العامل"
-
-msgid "Master Process"
-msgstr "العملية الرئيسية"
-
-msgid "Cache Processes"
-msgstr "عمليات الذاكرة المؤقتة"
-
-msgid "Other Processes"
-msgstr "العمليات الأخرى"
-
-msgid "Active connections"
-msgstr "الاتصالات النشطة"
-
-msgid "Total handshakes"
-msgstr "إجمالي المصافحات"
-
-msgid "Total connections"
-msgstr "إجمالي الاتصالات"
-
-msgid "Total requests"
-msgstr "إجمالي الطلبات"
-
-msgid "Read requests"
-msgstr "طلبات القراءة"
-
-msgid "Responses"
-msgstr "الردود"
-
-msgid "Waiting processes"
-msgstr "عمليات الانتظار"
-
-msgid "Number of worker processes"
-msgstr "عدد عمليات العامل"
-
-msgid "Master process"
-msgstr "العملية الرئيسية"
-
-msgid "Cache manager processes"
-msgstr "عمليات مدير الذاكرة المؤقتة"
-
-msgid "Other Nginx processes"
-msgstr "عمليات Nginx الأخرى"
-
-msgid "Nginx CPU usage rate"
-msgstr "معدل استخدام وحدة المعالجة المركزية لـ Nginx"
-
-msgid "Nginx Memory usage"
-msgstr "استخدام ذاكرة Nginx"
-
-msgid "Maximum number of connections per worker process"
-msgstr "الحد الأقصى لعدد الاتصالات لكل عملية عامل"
 
 msgid "Apply restricted nginx directives?"
 msgstr "تطبيق توجيهات nginx المقيّدة؟"
@@ -2889,6 +2880,57 @@ msgstr "لا يوجد للشهادة تنبيه {0}"
 msgid "Database is not initialized"
 msgstr "قاعدة البيانات غير مهيأة"
 
+msgid "Select at least one certificate to replace"
+msgstr "اختر شهادة واحدة على الأقل لاستبدالها"
+
+msgid "Invalid or repeated site or stream: {0}"
+msgstr "موقع أو تدفق غير صالح أو مكرر: {0}"
+
+msgid "A selected certificate of {0} cannot be replaced"
+msgstr "لا يمكن استبدال إحدى الشهادات المحددة في {0}"
+
+msgid "Select only one certificate per server block in {0}"
+msgstr "اختر شهادة واحدة فقط لكل كتلة خادم في {0}"
+
+msgid ""
+"Nothing was changed, because these changed since the preview: {0}; check "
+"them again"
+msgstr "لم يتغير شيء، لأن ما يلي تغيّر منذ المعاينة: {0}؛ تحقق منه مرة أخرى"
+
+msgid ""
+"Nothing was changed: the certificate is not confirmed for these server "
+"names: {0}"
+msgstr "لم يتغير شيء: لم يتم تأكيد الشهادة لأسماء الخوادم هذه: {0}"
+
+msgid "The certificate was issued for another node and cannot be used here"
+msgstr "صدرت الشهادة لعقدة أخرى ولا يمكن استخدامها هنا"
+
+msgid "The certificate cannot be used: {0}"
+msgstr "لا يمكن استخدام الشهادة: {0}"
+
+msgid "The certificate is expired or not valid yet"
+msgstr "انتهت صلاحية الشهادة أو لم تبدأ بعد"
+
+msgid "Nothing was changed: the configuration of {0} was rejected: {1}"
+msgstr "لم يتغير شيء: تم رفض تكوين {0}: {1}"
+
+msgid "Nothing was changed: backing up {0} failed: {1}"
+msgstr "لم يتغير شيء: فشل النسخ الاحتياطي لـ {0}: {1}"
+
+msgid "Writing {0} failed, every file was restored: {1}"
+msgstr "فشلت كتابة {0}، وتمت استعادة جميع الملفات: {1}"
+
+msgid "The Nginx configuration test failed, every file was restored: {0}"
+msgstr "فشل اختبار تكوين Nginx، وتمت استعادة جميع الملفات: {0}"
+
+msgid "The Nginx reload failed, every file was restored: {0}"
+msgstr "فشلت إعادة تحميل Nginx، وتمت استعادة جميع الملفات: {0}"
+
+msgid ""
+"The change failed and not everything could be restored, check the "
+"configuration: {0}"
+msgstr "فشل التغيير وتعذرت استعادة كل شيء، تحقق من التكوين: {0}"
+
 msgid "Filename is empty"
 msgstr "اسم الملف فارغ"
 
@@ -3095,6 +3137,27 @@ msgid ""
 msgstr ""
 "تم إصدار الشهادة وحفظها، لكن خطأ داخليًا أوقف الخطوات التالية، راجع سجل Nginx "
 "UI"
+
+msgid ""
+"The revocation stopped because of an internal error, see the log of Nginx "
+"UI; the certificate may still be valid"
+msgstr ""
+"توقف الإبطال بسبب خطأ داخلي، راجع سجل Nginx UI؛ قد تكون الشهادة لا تزال صالحة"
+
+msgid ""
+"The database of Nginx UI holds no copy of the certificate, so it cannot be "
+"revoked"
+msgstr ""
+"لا تحتوي قاعدة بيانات Nginx UI على نسخة من الشهادة، لذا لا يمكن إبطالها"
+
+msgid ""
+"The renewal stopped because of an internal error, see the log of Nginx UI"
+msgstr "توقف التجديد بسبب خطأ داخلي، راجع سجل Nginx UI"
+
+msgid ""
+"Sending the certificate to the nodes stopped because of an internal error, "
+"see the log of Nginx UI"
+msgstr "توقف إرسال الشهادة إلى العقد بسبب خطأ داخلي، راجع سجل Nginx UI"
 
 msgid "Path is not under the nginx conf dir"
 msgstr "المسار ليس ضمن مجلد إعدادات Nginx"
@@ -3442,6 +3505,41 @@ msgstr "الشهادة غير جاهزة: {0}"
 msgid "Not implemented"
 msgstr "غير مُنفَّذ"
 
+msgid "Not an address or network that can be blocked"
+msgstr "ليس عنوانًا أو شبكة يمكن حظرها"
+
+msgid "The network contains your own address"
+msgstr "تتضمن الشبكة عنوانك أنت"
+
+msgid "The network contains the loopback address"
+msgstr "تتضمن الشبكة عنوان الاسترجاع (loopback)"
+
+msgid "Not a two-letter country code"
+msgstr "ليس رمز بلد مكوّنًا من حرفين"
+
+msgid "Country blocks need the GeoLite database, download it first"
+msgstr "يتطلب حظر البلدان قاعدة بيانات GeoLite، يرجى تنزيلها أولًا"
+
+msgid "The address or network is in the exceptions"
+msgstr "العنوان أو الشبكة ضمن الاستثناءات"
+
+msgid ""
+"Traffic inspection is not running, enable it in the inspect section of the "
+"settings"
+msgstr "فحص حركة المرور لا يعمل، فعّله في قسم inspect من الإعدادات"
+
+msgid "The event is not, or no longer, stored"
+msgstr "الحدث غير مخزّن أو لم يعد مخزّنًا"
+
+msgid "Invalid filter"
+msgstr "عامل تصفية غير صالح"
+
+msgid "Unknown dimension"
+msgstr "بُعد غير معروف"
+
+msgid "Paths and user agents of requests are only shown to administrators"
+msgstr "لا تظهر مسارات الطلبات ووكلاء المستخدم فيها إلا للمسؤولين"
+
 msgid "Code completion is not enabled"
 msgstr "إكمال الكود غير مفعّل"
 
@@ -3522,6 +3620,13 @@ msgid ""
 msgstr ""
 "ملفات الإعداد على هذه العقدة البعيدة مخفية عن رموز الخدمة للقراءة فقط إلى أن "
 "تتم ترقية العقدة"
+
+msgid ""
+"Service tokens are not accepted for the HTTP endpoints of a plugin on a "
+"remote node. Call that node directly with one of its own service tokens"
+msgstr ""
+"لا تُقبل رموز الخدمة لنقاط نهاية HTTP الخاصة بإضافة على عقدة بعيدة. اتصل بتلك "
+"العقدة مباشرة باستخدام أحد رموز الخدمة الخاصة بها"
 
 msgid "Log parser is not initialized; call indexer.InitLogParser() before use"
 msgstr ""
@@ -3860,6 +3965,13 @@ msgstr "حقل هدف النشر {0} مطلوب"
 msgid "Plugin http redirect leaves its own http route"
 msgstr ""
 "أعادت الاستجابة توجيه طلب http الخاص بالإضافة إلى خارج مسار http المعلن لها"
+
+msgid ""
+"DNS credential belongs to a different plugin; confirm the current provider "
+"in the credential editor"
+msgstr ""
+"بيانات اعتماد DNS تابعة لإضافة أخرى؛ أكّد المزود الحالي في محرر بيانات "
+"الاعتماد"
 
 msgid "Plugin marketplace is disabled"
 msgstr "سوق الإضافات معطّل"
@@ -4299,6 +4411,55 @@ msgstr ""
 msgid "Upstream names starting with {0} are reserved for ingresses"
 msgstr "الأسماء الأعلى في التدفق التي تبدأ بـ {0} محجوزة للingresses"
 
+msgid "Session persistence and drain mode need nginx {0} or later"
+msgstr "يتطلب ثبات الجلسة ووضع التفريغ nginx {0} أو أحدث"
+
+msgid ""
+"Invalid session cookie name: {0}; use letters, digits, dots, underscores and "
+"hyphens"
+msgstr ""
+"اسم ملف تعريف ارتباط الجلسة غير صالح: {0}؛ استخدم الأحرف والأرقام والنقاط "
+"والشرطات السفلية والواصلات"
+
+msgid ""
+"Invalid session cookie lifetime: {0}; use an nginx time such as 1h, or max"
+msgstr ""
+"مدة ملف تعريف ارتباط الجلسة غير صالحة: {0}؛ استخدم مدة بصيغة nginx مثل 1h، "
+"أو max"
+
+msgid "Invalid session cookie domain: {0}"
+msgstr "نطاق ملف تعريف ارتباط الجلسة غير صالح: {0}"
+
+msgid "Invalid session cookie path: {0}; it starts with a slash"
+msgstr "مسار ملف تعريف ارتباط الجلسة غير صالح: {0}؛ يجب أن يبدأ بشرطة مائلة"
+
+msgid "Invalid SameSite value of the session cookie: {0}"
+msgstr "قيمة SameSite لملف تعريف ارتباط الجلسة غير صالحة: {0}"
+
+msgid "Browsers accept a SameSite=None cookie only when it is Secure"
+msgstr "لا تقبل المتصفحات ملف تعريف ارتباط SameSite=None إلا إذا كان Secure"
+
+msgid ""
+"Session persistence is set by its switch; remove the sticky directive from "
+"the additional directives"
+msgstr ""
+"يُضبط ثبات الجلسة من مفتاحه الخاص؛ أزل التوجيه sticky من التوجيهات الإضافية"
+
+msgid ""
+"Every server is draining or disabled, so new clients would get an error; "
+"keep one server on"
+msgstr ""
+"جميع الخوادم قيد التفريغ أو معطلة، لذا سيتلقى العملاء الجدد خطأً؛ أبقِ خادمًا "
+"واحدًا قيد التشغيل"
+
+msgid ""
+"Invalid DNS servers: {0}; use addresses such as 127.0.0.11 separated by "
+"spaces"
+msgstr "خوادم DNS غير صالحة: {0}؛ استخدم عناوين مثل 127.0.0.11 مفصولة بمسافات"
+
+msgid "Looking up servers while nginx runs needs nginx {0} or later"
+msgstr "يتطلب البحث عن الخوادم أثناء تشغيل nginx الإصدار nginx {0} أو أحدث"
+
 msgid "Upstream not found: {0}"
 msgstr "لم يتم العثور على upstream: {0}"
 
@@ -4412,7 +4573,7 @@ msgid "Invalid commit SHA"
 msgstr "SHA الالتزام غير صالحة"
 
 msgid "Release API request failed: {0}"
-msgstr "Falied to request Release API: {0}"
+msgstr "فشل طلب Release API: {0}"
 
 msgid "This field should not be empty"
 msgstr "يجب ألا يكون هذا الحقل فارغًا"
@@ -5152,6 +5313,18 @@ msgstr ""
 "في مدير الشهادات أو اختر شهادة أخرى"
 
 msgid ""
+"The certificate was renewed or issued again after you asked to revoke it, so "
+"nothing was revoked or deleted. Check the certificate before you try again."
+msgstr ""
+"تم تجديد الشهادة أو إعادة إصدارها بعد أن طلبت إبطالها، لذا لم يتم إبطال أي "
+"شيء أو حذفه. تحقق من الشهادة قبل المحاولة مرة أخرى."
+
+msgid ""
+"The certificate was revoked, but it is being issued again, so its record was "
+"kept"
+msgstr "تم إبطال الشهادة، لكن يجري إصدارها من جديد، لذا تم الاحتفاظ بسجلها"
+
+msgid ""
 "The domain has DNS address records, but the local addresses of this server "
 "could not be compared."
 msgstr ""
@@ -5310,6 +5483,13 @@ msgstr "[Nginx UI] تعيين موفر تحدي DNS01"
 
 msgid "[Nginx UI] Setting HTTP01 challenge provider"
 msgstr "[Nginx UI] تعيين موفر تحدي HTTP01"
+
+msgid ""
+"[Nginx UI] The new certificate was issued, but the old one could not be "
+"revoked and may stay valid until it expires: %{error}"
+msgstr ""
+"[Nginx UI] تم إصدار الشهادة الجديدة، لكن تعذر إبطال الشهادة القديمة وقد تظل "
+"صالحة حتى تنتهي صلاحيتها: %{error}"
 
 msgid "[Nginx UI] Writing certificate private key to disk"
 msgstr "[Nginx UI] كتابة مفتاح الشهادة الخاص إلى القرص"
@@ -5763,6 +5943,30 @@ msgstr "غير موجود"
 
 msgid "Ingresses"
 msgstr "Ingresses"
+
+msgid "Intelligence"
+msgstr "رؤى حركة المرور"
+
+msgid "Overview"
+msgstr "نظرة عامة"
+
+msgid "Traffic"
+msgstr "حركة المرور"
+
+msgid "Events"
+msgstr "الأحداث"
+
+msgid "Findings"
+msgstr "الاكتشافات"
+
+msgid "Clients"
+msgstr "العملاء"
+
+msgid "Coverage"
+msgstr "التغطية"
+
+msgid "Blocks"
+msgstr "عمليات الحظر"
 
 msgid "Namespaces"
 msgstr "مساحات الأسماء"
@@ -6468,6 +6672,9 @@ msgstr "التحقق عبر DNS-01 غير متاح"
 msgid "Renewal threshold is too long for shorter lifetimes"
 msgstr "حد التجديد طويل جدًا بالنسبة إلى مدد الصلاحية الأقصر"
 
+msgid "Certificates renew too soon after they were issued"
+msgstr "يتم تجديد الشهادات في وقت مبكر جدًا بعد إصدارها"
+
 msgid ""
 "Let's Encrypt has rejected certificate requests that ask for OCSP Must "
 "Staple since %{date}, so renewing such a certificate fails."
@@ -6529,6 +6736,22 @@ msgstr ""
 "يقلّص Let's Encrypt مدة صلاحية الشهادات. إذا تجاوز حد التجديد نصف مدة "
 "الصلاحية، فستُجدَّد الشهادات قبل الحاجة بوقت طويل."
 
+msgid ""
+"Certificates renew %{days} days after they were issued. Let's Encrypt issues "
+"at most 5 certificates for the same domains in 7 days, so renewals this "
+"frequent can be refused."
+msgstr ""
+"يتم تجديد الشهادات بعد %{days} يومًا من إصدارها. تصدر Let's Encrypt ما لا "
+"يزيد عن 5 شهادات للنطاقات نفسها خلال 7 أيام، لذلك قد تُرفض عمليات التجديد "
+"المتكررة بهذا الشكل."
+
+msgid ""
+"Let's Encrypt issues at most 5 certificates for the same domains in 7 days, "
+"so very frequent renewals can be refused."
+msgstr ""
+"تصدر Let's Encrypt ما لا يزيد عن 5 شهادات للنطاقات نفسها خلال 7 أيام، لذلك "
+"قد تُرفض عمليات التجديد المتكررة جدًا."
+
 msgid "Turn off OCSP Must Staple and issue the certificate again."
 msgstr "أوقف OCSP Must Staple ثم أصدر الشهادة مرة أخرى."
 
@@ -6566,6 +6789,13 @@ msgstr "اضبط حد تجديد الشهادة في التفضيلات على %
 
 msgid "Lower the certificate renewal threshold in Preferences."
 msgstr "خفّض حد تجديد الشهادة في التفضيلات."
+
+msgid ""
+"Set Renew After Issuance in Preferences to %{days} days or more, or to 0 to "
+"turn it off."
+msgstr ""
+"اضبط \"التجديد بعد الإصدار\" في التفضيلات على %{days} يومًا أو أكثر، أو على 0 "
+"لإيقافه."
 
 msgid "Takes effect on %{date}"
 msgstr "يسري اعتبارًا من %{date}"
@@ -6697,7 +6927,7 @@ msgid "Not issued yet"
 msgstr "لم يتم إصدارها بعد"
 
 msgid "Not After"
-msgstr "ليس بعد"
+msgstr "صالح حتى"
 
 msgid "Expiring soon"
 msgstr "تنتهي قريبًا"
@@ -6707,6 +6937,9 @@ msgstr "فشل التجديد"
 
 msgid "Needs action"
 msgstr "يتطلب إجراءً"
+
+msgid "Replace on sites/streams"
+msgstr "الاستبدال في المواقع/التدفقات"
 
 msgid "Failed to scan certificates"
 msgstr "فشل فحص الشهادات"
@@ -6883,6 +7116,15 @@ msgstr[4] ""
 "حد التجديد هو %{threshold} يومًا. ينطبق على %{count} شهادة من Let's Encrypt."
 msgstr[5] ""
 "حد التجديد هو %{threshold} يومًا. ينطبق على %{count} شهادة من Let's Encrypt."
+
+msgid "It applies to %{count} Let's Encrypt certificate."
+msgid_plural "It applies to %{count} Let's Encrypt certificates."
+msgstr[0] "لا ينطبق على أي شهادة من Let's Encrypt (%{count})."
+msgstr[1] "ينطبق على شهادة واحدة من Let's Encrypt."
+msgstr[2] "ينطبق على شهادتين من Let's Encrypt."
+msgstr[3] "ينطبق على %{count} شهادات من Let's Encrypt."
+msgstr[4] "ينطبق على %{count} شهادة من Let's Encrypt."
+msgstr[5] "ينطبق على %{count} شهادة من Let's Encrypt."
 
 msgid ""
 "The current certificate still includes client authentication; renewed ones "
@@ -7354,6 +7596,108 @@ msgstr "تجديد الشهادة"
 msgid "Renew"
 msgstr "تجديد"
 
+msgid "Site or stream"
+msgstr "الموقع أو التدفق"
+
+msgid "Certificate in use"
+msgstr "الشهادة المستخدمة"
+
+msgid "Certificate replaced in %{count} site or stream"
+msgid_plural "Certificate replaced in %{count} sites and streams"
+msgstr[0] "تم استبدال الشهادة في %{count} موقع وتدفق"
+msgstr[1] "تم استبدال الشهادة في موقع أو تدفق واحد (%{count})"
+msgstr[2] "تم استبدال الشهادة في موقعين أو تدفقين (%{count})"
+msgstr[3] "تم استبدال الشهادة في %{count} مواقع وتدفقات"
+msgstr[4] "تم استبدال الشهادة في %{count} موقعًا وتدفقًا"
+msgstr[5] "تم استبدال الشهادة في %{count} موقع وتدفق"
+
+msgid "The selected sites and streams will load this certificate:"
+msgstr "ستحمّل المواقع والتدفقات المحددة هذه الشهادة:"
+
+msgid "The certificates were not replaced"
+msgstr "لم يتم استبدال الشهادات"
+
+msgid "No site or stream loads a certificate"
+msgstr "لا يوجد موقع أو تدفق يحمّل شهادة"
+
+msgid "Already uses this certificate"
+msgstr "يستخدم هذه الشهادة بالفعل"
+
+msgid "Not valid for: %{names}"
+msgstr "غير صالحة لـ: %{names}"
+
+msgid "The certificate is not valid for: %{names}"
+msgstr "الشهادة غير صالحة لـ: %{names}"
+
+msgid "Replace anyway; browsers will show a warning for these names"
+msgstr "الاستبدال على أي حال؛ ستعرض المتصفحات تحذيرًا لهذه الأسماء"
+
+msgid ""
+"All files are changed together. If the Nginx configuration test or the "
+"reload fails, every file gets its previous content back."
+msgstr ""
+"يتم تغيير جميع الملفات معًا. إذا فشل اختبار تكوين Nginx أو إعادة تحميله، "
+"يستعيد كل ملف محتواه السابق."
+
+msgid ""
+"Some of the files are not loaded by the Nginx of this node, so it cannot "
+"test them."
+msgstr "بعض الملفات لا يحمّلها Nginx في هذه العقدة، لذا لا يستطيع اختبارها."
+
+msgid ""
+"Files with sync nodes are sent to those nodes afterwards. Each node tests "
+"its copy itself, and a failure there does not undo the change here."
+msgstr ""
+"تُرسل بعد ذلك الملفات التي لها عقد مزامنة إلى تلك العقد. تختبر كل عقدة نسختها "
+"بنفسها، والفشل هناك لا يلغي التغيير هنا."
+
+msgid "Cannot be compared with the certificate: %{names}"
+msgstr "لا يمكن مقارنتها بالشهادة: %{names}"
+
+msgid "Review changes (%{count})"
+msgstr "مراجعة التغييرات (%{count})"
+
+msgid "Replace"
+msgstr "استبدال"
+
+msgid "Set in an included file that other files may share. Change it there."
+msgstr "محدد في ملف مضمَّن قد تشترك فيه ملفات أخرى. غيّره هناك."
+
+msgid "The path contains a variable"
+msgstr "يحتوي المسار على متغير"
+
+msgid "The value is not a file path"
+msgstr "القيمة ليست مسار ملف"
+
+msgid "The server block has no key for this certificate"
+msgstr "لا يوجد في كتلة الخادم مفتاح لهذه الشهادة"
+
+msgid "Set outside a server block, so it also applies to other sites"
+msgstr "محدد خارج كتلة الخادم، لذا ينطبق على مواقع أخرى أيضًا"
+
+msgid ""
+"The server block keeps another certificate with the key type of the new one. "
+"Nginx serves only one per key type."
+msgstr ""
+"تحتفظ كتلة الخادم بشهادة أخرى بنوع مفتاح الشهادة الجديدة. يستخدم Nginx شهادة "
+"واحدة فقط لكل نوع مفتاح."
+
+msgid ""
+"The server block keeps another certificate whose key type cannot be read"
+msgstr "تحتفظ كتلة الخادم بشهادة أخرى لا يمكن قراءة نوع مفتاحها"
+
+msgid "The site is in maintenance mode. Turn it off first."
+msgstr "الموقع في وضع الصيانة. أوقفه أولاً."
+
+msgid "An ingress generates this site. Change the ingress instead."
+msgstr "يُنشئ Ingress هذا الموقع. غيّر Ingress بدلاً من ذلك."
+
+msgid "Nginx loads a copy of this file instead of a link to it"
+msgstr "يحمّل Nginx نسخة من هذا الملف بدلاً من رابط إليه"
+
+msgid "The file cannot be read or parsed"
+msgstr "لا يمكن قراءة الملف أو تحليله"
+
 msgid "Retry"
 msgstr "إعادة المحاولة"
 
@@ -7529,6 +7873,9 @@ msgstr "المفضلة"
 
 msgid "Current active connections"
 msgstr "الاتصالات النشطة الحالية"
+
+msgid "Worker Processes"
+msgstr "عمليات العامل"
 
 msgid "Modules cache refreshed"
 msgstr "تم تحديث ذاكرة التخزين المؤقت للوحدات"
@@ -7798,6 +8145,48 @@ msgstr "المؤشر"
 msgid "Value"
 msgstr "القيمة"
 
+msgid "Active connections"
+msgstr "الاتصالات النشطة"
+
+msgid "Total handshakes"
+msgstr "إجمالي المصافحات"
+
+msgid "Total connections"
+msgstr "إجمالي الاتصالات"
+
+msgid "Total requests"
+msgstr "إجمالي الطلبات"
+
+msgid "Read requests"
+msgstr "طلبات القراءة"
+
+msgid "Responses"
+msgstr "الردود"
+
+msgid "Waiting processes"
+msgstr "عمليات الانتظار"
+
+msgid "Number of worker processes"
+msgstr "عدد عمليات العامل"
+
+msgid "Master process"
+msgstr "العملية الرئيسية"
+
+msgid "Cache manager processes"
+msgstr "عمليات مدير الذاكرة المؤقتة"
+
+msgid "Other Nginx processes"
+msgstr "عمليات Nginx الأخرى"
+
+msgid "Nginx CPU usage rate"
+msgstr "معدل استخدام وحدة المعالجة المركزية لـ Nginx"
+
+msgid "Nginx Memory usage"
+msgstr "استخدام ذاكرة Nginx"
+
+msgid "Maximum number of connections per worker process"
+msgstr "الحد الأقصى لعدد الاتصالات لكل عملية عامل"
+
 msgid "Request statistics"
 msgstr "إحصائيات الطلبات"
 
@@ -7834,6 +8223,15 @@ msgid ""
 msgstr ""
 "نصيحة: يمكنك زيادة سعة معالجة التزامن عن طريق زيادة worker_processes أو "
 "worker_connections"
+
+msgid "Master Process"
+msgstr "العملية الرئيسية"
+
+msgid "Cache Processes"
+msgstr "عمليات الذاكرة المؤقتة"
+
+msgid "Other Processes"
+msgstr "العمليات الأخرى"
 
 msgid "Process Distribution"
 msgstr "توزيع العمليات"
@@ -8107,9 +8505,6 @@ msgstr "إشعارات الفشل"
 msgid "Enable"
 msgstr "تفعيل"
 
-msgid "Disable"
-msgstr "تعطيل"
-
 msgid "Notifications are enabled"
 msgstr "الإشعارات مفعّلة"
 
@@ -8182,7 +8577,7 @@ msgid "Health checks paused"
 msgstr "تم إيقاف فحوصات السلامة مؤقتًا"
 
 msgid "Save Order"
-msgstr "حفظ الطلب"
+msgstr "حفظ الترتيب"
 
 msgid "Inspect overall system status, CPU, memory, and runtime metrics."
 msgstr ""
@@ -8321,7 +8716,7 @@ msgid "Failed to refresh sites"
 msgstr "فشل في تحديث المواقع"
 
 msgid "Order saved successfully"
-msgstr "تم حفظ الطلب بنجاح"
+msgstr "تم حفظ الترتيب بنجاح"
 
 msgid "Failed to save order"
 msgstr "فشل حفظ الترتيب"
@@ -8339,10 +8734,38 @@ msgstr ""
 msgid "You can also add a monitor for any other URL."
 msgstr "يمكنك أيضًا إضافة مراقبة لأي عنوان URL آخر."
 
+msgid "the built-in provider"
+msgstr "المزود المدمج"
+
+msgid "Confirm DNS provider ownership change"
+msgstr "تأكيد تغيير ملكية مزود DNS"
+
+msgid ""
+"The provider is now owned by %{owner}. Confirming allows it to use the "
+"credentials stored here."
+msgstr ""
+"مالك المزود الآن هو %{owner}. يتيح له التأكيد استخدام بيانات الاعتماد "
+"المخزّنة هنا."
+
+msgid "Confirm DNS provider for the first time"
+msgstr "تأكيد مزود DNS لأول مرة"
+
+msgid ""
+"Confirm %{owner} as the provider allowed to use the credentials stored here."
+msgstr ""
+"أكّد أن %{owner} هو المزود المسموح له باستخدام بيانات الاعتماد المخزّنة هنا."
+
 msgid ""
 "Select a DNS provider to see whether it supports DNS record management in "
 "DNS Domains."
 msgstr "حدد مزود DNS لمعرفة ما إذا كان يدعم إدارة سجلات DNS في DNS Domains."
+
+msgid ""
+"%{provider} supports DNS record management in DNS Domains but not ACME "
+"DNS-01 certificate challenges."
+msgstr ""
+"يدعم %{provider} إدارة سجلات DNS في نطاقات DNS، لكنه لا يدعم تحديات شهادات "
+"ACME DNS-01."
 
 msgid ""
 "%{provider} can be used for ACME DNS-01 certificate challenges and DNS "
@@ -8542,6 +8965,12 @@ msgstr "حدد سجلات A/AAAA المراد تحديثها"
 msgid "Interval (seconds)"
 msgstr "الفاصل الزمني (بالثواني)"
 
+msgid "Failed to load DNS credential"
+msgstr "فشل تحميل بيانات اعتماد DNS"
+
+msgid "Confirm"
+msgstr "تأكيد"
+
 msgid "DNS Credentials"
 msgstr "بيانات اعتماد DNS"
 
@@ -8677,9 +9106,6 @@ msgstr "القيمة المشتركة"
 
 msgid "Names"
 msgstr "الأسماء"
-
-msgid "Coverage"
-msgstr "التغطية"
 
 msgid "Result"
 msgstr "نتيجة"
@@ -8883,7 +9309,7 @@ msgid "Group record results"
 msgstr "نتائج سجلات المجموعة"
 
 msgid "Retry failed"
-msgstr "فشلت إعادة المحاولة"
+msgstr "إعادة محاولة العمليات الفاشلة"
 
 msgid "Record updated"
 msgstr "تم تحديث السجل"
@@ -9218,7 +9644,7 @@ msgstr[4] "%{total} خادمًا"
 msgstr[5] "%{total} خادم"
 
 msgid "%{count} down"
-msgstr "%{count} متبقي"
+msgstr "%{count} متوقف"
 
 msgid "Filter by owner"
 msgstr "تصفية حسب المالك"
@@ -9266,6 +9692,964 @@ msgstr "البحث في Ingress"
 
 msgid "No ingress matches the filter"
 msgstr "لا توجد Ingress تطابق عامل التصفية"
+
+msgid "Only administrators can filter by path and user agent"
+msgstr "يمكن للمسؤولين فقط التصفية حسب المسار ووكيل المستخدم"
+
+msgid "Remove that filter above to see the traffic."
+msgstr "أزل عامل التصفية هذا أعلاه لعرض حركة المرور."
+
+msgid "24 hours"
+msgstr "24 ساعة"
+
+msgid "30 days"
+msgstr "30 يومًا"
+
+msgid "Until removed"
+msgstr "حتى الإزالة"
+
+msgid "Block"
+msgstr "حظر"
+
+msgid "Address or network"
+msgstr "عنوان أو شبكة"
+
+msgid "Country"
+msgstr "البلد"
+
+msgid ""
+"Blocking countries needs the GeoLite database, which can be downloaded in "
+"the preferences."
+msgstr "يتطلب حظر البلدان قاعدة بيانات GeoLite، ويمكن تنزيلها من التفضيلات."
+
+msgid "Country code"
+msgstr "رمز البلد"
+
+msgid "Two letters, such as DE or US."
+msgstr "حرفان، مثل DE أو US."
+
+msgid "Duration"
+msgstr "المدة"
+
+msgid "Time format"
+msgstr "تنسيق الوقت"
+
+msgid "Date format"
+msgstr "تنسيق التاريخ"
+
+msgid "Columns"
+msgstr "الأعمدة"
+
+msgid "Move left"
+msgstr "نقل إلى اليسار"
+
+msgid "Move right"
+msgstr "نقل إلى اليمين"
+
+msgid "Drag a header edge to resize."
+msgstr "اسحب حافة رأس العمود لتغيير عرضه."
+
+msgid "Table settings"
+msgstr "إعدادات الجدول"
+
+msgid "All (and)"
+msgstr "الكل (و)"
+
+msgid "Any (or)"
+msgstr "أيّ (أو)"
+
+msgid "Comma-separated values"
+msgstr "قيم مفصولة بفواصل"
+
+msgid "e.g. 404 or 4xx"
+msgstr "مثل 404 أو ‎4xx"
+
+msgid "A number"
+msgstr "رقم"
+
+msgid "Filter conditions"
+msgstr "شروط التصفية"
+
+msgid "Match"
+msgstr "مطابقة"
+
+msgid "of these groups"
+msgstr "من هذه المجموعات"
+
+msgid "Group %{n}: match"
+msgstr "المجموعة %{n}: مطابقة"
+
+msgid "Remove group"
+msgstr "إزالة المجموعة"
+
+msgid "Remove condition"
+msgstr "إزالة الشرط"
+
+msgid "Add condition"
+msgstr "إضافة شرط"
+
+msgid "Add group"
+msgstr "إضافة مجموعة"
+
+msgid "Clear conditions"
+msgstr "مسح الشروط"
+
+msgid "Could not copy"
+msgstr "تعذر النسخ"
+
+msgid "Copy %{value}"
+msgstr "نسخ %{value}"
+
+msgid "Transferring"
+msgstr "قيد النقل"
+
+msgid "The bytes of each minute, a long download counted over the time it ran"
+msgstr "البايتات في كل دقيقة، مع توزيع التنزيل الطويل على مدة تنفيذه"
+
+msgid "Completed"
+msgstr "مكتمل"
+
+msgid "The whole size of the requests that ended in each minute"
+msgstr "الحجم الكامل للطلبات التي انتهت في كل دقيقة"
+
+msgid "Request"
+msgstr "طلب"
+
+msgid "Copy as JSON"
+msgstr "نسخ بصيغة JSON"
+
+msgid "This request is no longer stored"
+msgstr "لم يعد هذا الطلب مخزّنًا"
+
+msgid ""
+"Requests are kept for the retention set in the preferences; their findings "
+"and summaries stay longer."
+msgstr ""
+"يُحتفظ بالطلبات طوال مدة الاحتفاظ المحددة في التفضيلات؛ وتبقى اكتشافاتها "
+"وملخصاتها مدة أطول."
+
+msgid "This client"
+msgstr "هذا العميل"
+
+msgid "This host"
+msgstr "هذا المضيف"
+
+msgid "Add this client to the exceptions, so that it is never blocked"
+msgstr "أضف هذا العميل إلى الاستثناءات حتى لا يُحظر أبدًا"
+
+msgid "Never block"
+msgstr "عدم الحظر أبدًا"
+
+msgid "Block client"
+msgstr "حظر العميل"
+
+msgid "Session"
+msgstr "الجلسة"
+
+msgid "Client"
+msgstr "العميل"
+
+msgid "Proxy Protocol"
+msgstr "بروتوكول PROXY"
+
+msgid "Used"
+msgstr "مستخدم"
+
+msgid "URL"
+msgstr "عنوان URL"
+
+msgid "Request Size"
+msgstr "حجم الطلب"
+
+msgid "Referer"
+msgstr "المرجع"
+
+msgid "Authentication"
+msgstr "المُصادقة"
+
+msgid "Request ID"
+msgstr "معرّف الطلب"
+
+msgid "Connection"
+msgstr "اتصال"
+
+msgid "request %{n}"
+msgstr "الطلب %{n}"
+
+msgid "Transport"
+msgstr "بروتوكول النقل"
+
+msgid "Received"
+msgstr "المستلَم"
+
+msgid "SNI (preread)"
+msgstr "SNI (قراءة مسبقة)"
+
+msgid "ALPN (preread)"
+msgstr "ALPN (قراءة مسبقة)"
+
+msgid "Cipher"
+msgstr "خوارزمية التشفير"
+
+msgid "SNI"
+msgstr "SNI"
+
+msgid "Session Reused"
+msgstr "إعادة استخدام الجلسة"
+
+msgid "Connect"
+msgstr "الاتصال"
+
+msgid "First Header"
+msgstr "أول رأس"
+
+msgid "First Byte"
+msgstr "أول بايت"
+
+msgid "Response"
+msgstr "الاستجابة"
+
+msgid "Request Headers"
+msgstr "رؤوس الطلب"
+
+msgid "Response Headers"
+msgstr "رؤوس الاستجابة"
+
+msgid "Cut to the maximum body size. Findings cover the part shown."
+msgstr ""
+"تم الاقتطاع عند الحد الأقصى لحجم نص الطلب. تشمل الاكتشافات الجزء المعروض فقط."
+
+msgid "Truncated"
+msgstr "مقتطع"
+
+msgid ""
+"Credentials in headers, query strings and bodies are replaced before they "
+"are stored."
+msgstr ""
+"تُستبدل بيانات الاعتماد الواردة في الرؤوس وسلاسل الاستعلام ونصوص الطلبات قبل "
+"تخزينها."
+
+msgid "Exception added, %{n} block inside it removed"
+msgid_plural "Exception added, %{n} blocks inside it removed"
+msgstr[0] "تمت إضافة الاستثناء، ولم تتم إزالة أي حظر ضمنه"
+msgstr[1] "تمت إضافة الاستثناء وإزالة عملية حظر واحدة ضمنه"
+msgstr[2] "تمت إضافة الاستثناء وإزالة عمليتي حظر ضمنه"
+msgstr[3] "تمت إضافة الاستثناء وإزالة %{n} عمليات حظر ضمنه"
+msgstr[4] "تمت إضافة الاستثناء وإزالة %{n} عملية حظر ضمنه"
+msgstr[5] "تمت إضافة الاستثناء وإزالة %{n} عملية حظر ضمنه"
+
+msgid "Exception added"
+msgstr "تمت إضافة الاستثناء"
+
+msgid "Add exception"
+msgstr "إضافة استثناء"
+
+msgid ""
+"Never blocked, also inside a blocked network or country. Blocks inside it "
+"are removed."
+msgstr ""
+"لا يُحظر أبدًا، حتى داخل شبكة محظورة أو بلد محظور. وتُزال عمليات الحظر الواقعة "
+"ضمنه."
+
+msgid "CSV"
+msgstr "CSV"
+
+msgid "TSV"
+msgstr "TSV"
+
+msgid "JSON"
+msgstr "JSON"
+
+msgid "NDJSON (one object a line)"
+msgstr "NDJSON (كائن واحد في كل سطر)"
+
+msgid "Up to %{n} rows"
+msgstr "حتى %{n} صف"
+
+msgid "The filters come first, then the rows."
+msgstr "تأتي عوامل التصفية أولًا، ثم الصفوف."
+
+msgid "The first line holds the filters."
+msgstr "يحتوي السطر الأول على عوامل التصفية."
+
+msgid "Choose JSON to keep the filters with the rows."
+msgstr "اختر JSON للاحتفاظ بعوامل التصفية مع الصفوف."
+
+msgid "Could not export"
+msgstr "تعذر التصدير"
+
+msgid "Format"
+msgstr "التنسيق"
+
+msgid "Rows"
+msgstr "عدد الصفوف"
+
+msgid "The stored requests the filters match, in the order of the table."
+msgstr "الطلبات المخزّنة المطابقة لعوامل التصفية، بترتيب الجدول."
+
+msgid "The stored rows the filters match, newest first."
+msgstr "الصفوف المخزّنة المطابقة لعوامل التصفية، من الأحدث إلى الأقدم."
+
+msgid "Export"
+msgstr "تصدير"
+
+msgid "Any severity"
+msgstr "أي مستوى خطورة"
+
+msgid "Time range"
+msgstr "النطاق الزمني"
+
+msgid "Field to search"
+msgstr "حقل البحث"
+
+msgid "e.g. example.com, 5xx"
+msgstr "مثل example.com، ‎5xx"
+
+msgid "e.g. example.com, 5xx, /admin"
+msgstr "مثل example.com، ‎5xx، /admin"
+
+msgid "Search value"
+msgstr "قيمة البحث"
+
+msgid "Minimum Severity"
+msgstr "أدنى مستوى خطورة"
+
+msgid "With findings only"
+msgstr "ذات الاكتشافات فقط"
+
+msgid "Reset filters"
+msgstr "إعادة تعيين عوامل التصفية"
+
+msgid "Filtered by"
+msgstr "التصفية حسب"
+
+msgid "Traffic inspection is turned off"
+msgstr "فحص حركة المرور متوقف"
+
+msgid ""
+"Turn it on in the preferences. Nginx then sends every request of the sites "
+"you choose to Nginx UI, without writing log files."
+msgstr ""
+"شغّله من التفضيلات. عندئذٍ يرسل Nginx كل طلب للمواقع التي تختارها إلى Nginx "
+"UI، دون كتابة ملفات سجل."
+
+msgid "Open preferences"
+msgstr "فتح التفضيلات"
+
+msgid "Requests could not be stored"
+msgstr "تعذر تخزين الطلبات"
+
+msgid "Traffic inspection is not running"
+msgstr "فحص حركة المرور لا يعمل"
+
+msgid "No traffic received yet"
+msgstr "لم يتم استلام أي حركة مرور بعد"
+
+msgid ""
+"Choose the sites and streams to inspect. Their requests appear here as soon "
+"as nginx serves them."
+msgstr ""
+"اختر المواقع والتدفقات المراد فحصها. تظهر طلباتها هنا بمجرد أن يعالجها nginx."
+
+msgid "Choose sites"
+msgstr "اختيار المواقع"
+
+msgid "Some traffic was not counted"
+msgstr "لم يتم احتساب جزء من حركة المرور"
+
+msgid ""
+"Nginx sent more than Nginx UI could read at times: %{n} requests since "
+"inspection started are missing from every figure. Your sites were not slowed "
+"down."
+msgstr ""
+"أرسل Nginx أحيانًا أكثر مما استطاع Nginx UI قراءته: عدد الطلبات الناقصة من "
+"جميع الأرقام منذ بدء الفحص هو %{n}. لم تتباطأ مواقعك."
+
+msgid "Largest Requests"
+msgstr "أكبر الطلبات"
+
+msgid "Could not load"
+msgstr "تعذر التحميل"
+
+msgid "Show more"
+msgstr "عرض المزيد"
+
+msgid "No data in this range"
+msgstr "لا توجد بيانات في هذا النطاق الزمني"
+
+msgid "Filter by %{value}"
+msgstr "تصفية حسب %{value}"
+
+msgid "%{n} selected"
+msgid_plural "%{n} selected"
+msgstr[0] "لم يتم تحديد أي عنصر"
+msgstr[1] "تم تحديد عنصر واحد"
+msgstr[2] "تم تحديد عنصرين"
+msgstr[3] "تم تحديد %{n} عناصر"
+msgstr[4] "تم تحديد %{n} عنصرًا"
+msgstr[5] "تم تحديد %{n} عنصر"
+
+msgid "(none)"
+msgstr "(لا يوجد)"
+
+msgid "Other"
+msgstr "أخرى"
+
+msgid "Average"
+msgstr "المتوسط"
+
+msgid "95th percentile"
+msgstr "المئين 95"
+
+msgid "Sent"
+msgstr "المرسَل"
+
+msgid "%{n} request"
+msgid_plural "%{n} requests"
+msgstr[0] "%{n} طلب"
+msgstr[1] "طلب واحد"
+msgstr[2] "طلبان"
+msgstr[3] "%{n} طلبات"
+msgstr[4] "%{n} طلبًا"
+msgstr[5] "%{n} طلب"
+
+msgid "5xx"
+msgstr "5xx"
+
+msgid "4xx"
+msgstr "4xx"
+
+msgid "Flagged"
+msgstr "مشبوهة"
+
+msgid "avg"
+msgstr "متوسط"
+
+msgid "%{n} client"
+msgid_plural "%{n} clients"
+msgstr[0] "%{n} عميل"
+msgstr[1] "عميل واحد"
+msgstr[2] "عميلان"
+msgstr[3] "%{n} عملاء"
+msgstr[4] "%{n} عميلًا"
+msgstr[5] "%{n} عميل"
+
+msgid "Copied %{n} row"
+msgid_plural "Copied %{n} rows"
+msgstr[0] "لم يتم نسخ أي صف"
+msgstr[1] "تم نسخ صف واحد"
+msgstr[2] "تم نسخ صفين"
+msgstr[3] "تم نسخ %{n} صفوف"
+msgstr[4] "تم نسخ %{n} صفًا"
+msgstr[5] "تم نسخ %{n} صف"
+
+msgid "Time (%{example})"
+msgstr "الوقت (%{example})"
+
+msgid "Date and time (%{example})"
+msgstr "التاريخ والوقت (%{example})"
+
+msgid "12-hour (%{example})"
+msgstr "نظام 12 ساعة (%{example})"
+
+msgid "Relative (5 minutes ago)"
+msgstr "نسبي (قبل 5 دقائق)"
+
+msgid "UTC (%{example})"
+msgstr "UTC (%{example})"
+
+msgid ""
+"Traffic, errors, latency and findings over time, with the top hosts, paths, "
+"clients and countries. Click any value to drill in."
+msgstr ""
+"حركة المرور والأخطاء وزمن الوصول والاكتشافات بمرور الوقت، مع أبرز المضيفين "
+"والمسارات والعملاء والبلدان. انقر على أي قيمة لعرض تفاصيلها."
+
+msgid ""
+"Traffic overall and per site, the busiest sites, clients and routes, and "
+"shares by status, method, country and TLS."
+msgstr ""
+"حركة المرور إجمالًا ولكل موقع، والمواقع والعملاء والمسارات الأكثر نشاطًا، "
+"والحصص حسب الحالة والطريقة والبلد وTLS."
+
+msgid ""
+"Every inspected request with its headers, body, TLS and upstream timing, "
+"stored or live."
+msgstr ""
+"كل طلب تم فحصه مع رؤوسه ونصه وتفاصيل TLS وتوقيتات upstream، مخزّنًا أو مباشرًا."
+
+msgid ""
+"Injection, traversal, probing, scanners, floods and the other detections, "
+"with their evidence."
+msgstr ""
+"الحقن واجتياز المسار والاستطلاع والماسحات وإغراق الطلبات وغيرها من "
+"الاكتشافات، مع أدلتها."
+
+msgid ""
+"Clients by risk score, what they triggered, and one click to block them."
+msgstr ""
+"العملاء حسب درجة المخاطر، وما تسببوا في تفعيله من قواعد، مع حظرهم بنقرة "
+"واحدة."
+
+msgid "Choose the sites and streams to inspect, without log files or indexing."
+msgstr "اختر المواقع والتدفقات المراد فحصها، دون ملفات سجل أو فهرسة."
+
+msgid ""
+"Addresses, networks and countries denied by nginx, by hand or automatically "
+"in the enforce mode."
+msgstr ""
+"العناوين والشبكات والبلدان التي يرفضها nginx، يدويًا أو تلقائيًا في وضع الفرض."
+
+msgid "Traffic inspection blocks"
+msgstr "عمليات الحظر الناتجة عن فحص حركة المرور"
+
+msgid "Block removed"
+msgstr "تمت إزالة الحظر"
+
+msgid "Origin"
+msgstr "المنشأ"
+
+msgid "Since"
+msgstr "بدأ في"
+
+msgid "Ends"
+msgstr "ينتهي في"
+
+msgid "Added"
+msgstr "تاريخ الإضافة"
+
+msgid "Exception removed"
+msgstr "تمت إزالة الاستثناء"
+
+msgid "Blocks are recorded but not enforced"
+msgstr "عمليات الحظر مسجّلة لكنها غير مطبّقة"
+
+msgid ""
+"Nginx denies these clients once a blocklist source of traffic inspection "
+"blocks is applied to sites."
+msgstr ""
+"يرفض Nginx هؤلاء العملاء بمجرد أن يُطبَّق على المواقع مصدر قائمة حظر لعمليات "
+"الحظر الناتجة عن فحص حركة المرور."
+
+msgid "The blocklist source of traffic inspection blocks is disabled."
+msgstr "مصدر قائمة الحظر لعمليات الحظر الناتجة عن فحص حركة المرور معطّل."
+
+msgid ""
+"The blocklist source of traffic inspection blocks is not applied to any site "
+"yet."
+msgstr ""
+"لم يُطبَّق مصدر قائمة الحظر لعمليات الحظر الناتجة عن فحص حركة المرور على أي "
+"موقع بعد."
+
+msgid "Enforce on sites"
+msgstr "تطبيق على المواقع"
+
+msgid "Open blocklists"
+msgstr "فتح قوائم الحظر"
+
+msgid "Enforced on %{n} site"
+msgid_plural "Enforced on %{n} sites"
+msgstr[0] "غير مطبّق على أي موقع"
+msgstr[1] "مطبّق على موقع واحد"
+msgstr[2] "مطبّق على موقعين"
+msgstr[3] "مطبّق على %{n} مواقع"
+msgstr[4] "مطبّق على %{n} موقعًا"
+msgstr[5] "مطبّق على %{n} موقع"
+
+msgid ""
+"Automatic blocking is experimental and can block ordinary visitors by "
+"mistake. Remove a block to let a client in again, and add an exception to "
+"keep it from being blocked."
+msgstr ""
+"الحظر التلقائي تجريبي وقد يحظر زوارًا عاديين عن طريق الخطأ. أزل الحظر للسماح "
+"للعميل بالدخول مجددًا، وأضف استثناءً لمنع حظره."
+
+msgid "Enforce mode: automatic blocks on (experimental)"
+msgstr "وضع الفرض: الحظر التلقائي مفعّل (تجريبي)"
+
+msgid "Observe mode"
+msgstr "وضع المراقبة"
+
+msgid "Search address, country or reason"
+msgstr "ابحث عن عنوان أو بلد أو سبب"
+
+msgid "Remove this block?"
+msgstr "إزالة هذا الحظر؟"
+
+msgid "Exceptions"
+msgstr "الاستثناءات"
+
+msgid ""
+"Clients that must always reach your sites, whatever they send. Nothing "
+"blocks them: not the enforce mode, not a block of a network or country "
+"around them."
+msgstr ""
+"العملاء الذين يجب أن يصلوا دائمًا إلى مواقعك، مهما أرسلوا. لا شيء يحظرهم: لا "
+"وضع الفرض، ولا حظر شبكة أو بلد ينتمون إليه."
+
+msgid "About exceptions"
+msgstr "حول الاستثناءات"
+
+msgid "No exceptions"
+msgstr "لا توجد استثناءات"
+
+msgid "Remove this exception?"
+msgstr "إزالة هذا الاستثناء؟"
+
+msgid "Risk Score"
+msgstr "درجة المخاطر"
+
+msgid "Requests"
+msgstr "الطلبات"
+
+msgid "Errors"
+msgstr "الأخطاء"
+
+msgid "Recent Rules"
+msgstr "أحدث القواعد"
+
+msgid "First Seen"
+msgstr "أول ظهور"
+
+msgid "Last Seen"
+msgstr "آخر ظهور"
+
+msgid "Clients by Risk"
+msgstr "العملاء حسب المخاطر"
+
+msgid "Search address or rule"
+msgstr "ابحث عن عنوان أو قاعدة"
+
+msgid ""
+"Scores decay by half every hour. Clients are tracked since inspection "
+"started."
+msgstr "تنخفض الدرجات إلى النصف كل ساعة. يتم تتبع العملاء منذ بدء الفحص."
+
+msgid "%{n} file updated"
+msgid_plural "%{n} files updated"
+msgstr[0] "لم يتم تحديث أي ملف"
+msgstr[1] "تم تحديث ملف واحد"
+msgstr[2] "تم تحديث ملفين"
+msgstr[3] "تم تحديث %{n} ملفات"
+msgstr[4] "تم تحديث %{n} ملفًا"
+msgstr[5] "تم تحديث %{n} ملف"
+
+msgid "%{n} file could not be changed"
+msgid_plural "%{n} files could not be changed"
+msgstr[0] "لم يتعذر تغيير أي ملف"
+msgstr[1] "تعذر تغيير ملف واحد"
+msgstr[2] "تعذر تغيير ملفين"
+msgstr[3] "تعذر تغيير %{n} ملفات"
+msgstr[4] "تعذر تغيير %{n} ملفًا"
+msgstr[5] "تعذر تغيير %{n} ملف"
+
+msgid "Inspected"
+msgstr "مشمول بالفحص"
+
+msgid "Partly inspected"
+msgstr "مشمول جزئيًا"
+
+msgid "Not inspected"
+msgstr "غير مشمول"
+
+msgid "Inspection"
+msgstr "الفحص"
+
+msgid "Streams"
+msgstr "Streams"
+
+msgid ""
+"Turning inspection on adds a syslog access_log to every server block of the "
+"file; the log format is installed in nginx.conf the first time. Existing "
+"logs are kept. Nginx is tested before each change and the change is undone "
+"when the test fails."
+msgstr ""
+"يؤدي تشغيل الفحص إلى إضافة توجيه access_log عبر syslog إلى كل كتلة خادم في "
+"الملف؛ ويُضاف تنسيق السجل إلى nginx.conf في المرة الأولى. يُحتفظ بالسجلات "
+"الحالية. يتم اختبار Nginx قبل كل تغيير، ويتم التراجع عن التغيير عند فشل "
+"الاختبار."
+
+msgid "Search by name"
+msgstr "البحث بالاسم"
+
+msgid "%{n} of %{total} inspected"
+msgstr "المشمول بالفحص: %{n} من %{total}"
+
+msgid "Inspect selected"
+msgstr "فحص المحدد"
+
+msgid "Stop inspecting selected"
+msgstr "إيقاف فحص المحدد"
+
+msgid "Inspect %{name}"
+msgstr "فحص %{name}"
+
+msgid "Configure nginx by hand"
+msgstr "تكوين nginx يدويًا"
+
+msgid ""
+"For configuration Nginx UI does not manage, add the format to the http block "
+"of nginx.conf and the access_log to the server blocks:"
+msgstr ""
+"بالنسبة إلى التكوين الذي لا يديره Nginx UI، أضف التنسيق إلى كتلة http في "
+"nginx.conf وأضف access_log إلى كتل الخادم:"
+
+msgid "Server block"
+msgstr "كتلة الخادم"
+
+msgid "Streams take a format of their own in the stream block:"
+msgstr "تستخدم التدفقات تنسيقًا خاصًا بها في كتلة stream:"
+
+msgid "Stream server block"
+msgstr "كتلة خادم stream"
+
+msgid "Finding"
+msgstr "الاكتشاف"
+
+msgid ""
+"New requests appear at the top. Host, client and \"with findings only\" "
+"apply; other filters apply to stored requests."
+msgstr ""
+"تظهر الطلبات الجديدة في الأعلى. تسري عوامل تصفية المضيف والعميل و\"ذات "
+"الاكتشافات فقط\"؛ أما عوامل التصفية الأخرى فتسري على الطلبات المخزّنة."
+
+msgid "%{n} not shown to keep up."
+msgstr "لم يُعرض %{n} لمواكبة السرعة."
+
+msgid "Load more"
+msgstr "تحميل المزيد"
+
+msgid "Severity"
+msgstr "الخطورة"
+
+msgid "Evidence"
+msgstr "الدليل"
+
+msgid "Show these requests"
+msgstr "عرض هذه الطلبات"
+
+msgid "2xx Rate"
+msgstr "نسبة ‎2xx"
+
+msgid "Filter by 2xx"
+msgstr "تصفية حسب ‎2xx"
+
+msgid "4xx Rate"
+msgstr "نسبة ‎4xx"
+
+msgid "Filter by 4xx"
+msgstr "تصفية حسب ‎4xx"
+
+msgid "5xx Rate"
+msgstr "نسبة ‎5xx"
+
+msgid "Filter by 5xx"
+msgstr "تصفية حسب ‎5xx"
+
+msgid "Show the clients"
+msgstr "عرض العملاء"
+
+msgid "%{size} completed"
+msgstr "المكتمل: ‎%{size}"
+
+msgid "Largest responses first"
+msgstr "الاستجابات الأكبر أولًا"
+
+msgid "Largest requests first, such as uploads"
+msgstr "الطلبات الأكبر أولًا، مثل عمليات الرفع"
+
+msgid "p95 Latency"
+msgstr "زمن الوصول p95"
+
+msgid "Slowest requests first"
+msgstr "الطلبات الأبطأ أولًا"
+
+msgid "Show these findings"
+msgstr "عرض هذه الاكتشافات"
+
+msgid ""
+"Counted from stored requests, which are sampled: the figures are lower than "
+"the traffic."
+msgstr ""
+"محسوبة من الطلبات المخزّنة، وهي عيّنة فقط: الأرقام أقل من حركة المرور الفعلية."
+
+msgid "Filter by severity"
+msgstr "تصفية حسب الخطورة"
+
+msgid "Nothing suspicious in this range."
+msgstr "لا شيء مشبوه في هذا النطاق الزمني."
+
+msgid "Requests by Status"
+msgstr "الطلبات حسب الحالة"
+
+msgid "Latency"
+msgstr "زمن الوصول"
+
+msgid "Data Transferred"
+msgstr "البيانات المنقولة"
+
+msgid "Findings over Time"
+msgstr "الاكتشافات بمرور الوقت"
+
+msgid "Busiest Sites"
+msgstr "المواقع الأكثر نشاطًا"
+
+msgid "Busiest Clients"
+msgstr "العملاء الأكثر نشاطًا"
+
+msgid "Busiest Routes"
+msgstr "المسارات الأكثر نشاطًا"
+
+msgid "Busiest Upstreams"
+msgstr "خوادم upstream الأكثر نشاطًا"
+
+msgid "Busiest Countries"
+msgstr "البلدان الأكثر نشاطًا"
+
+msgid "Busiest User Agents"
+msgstr "وكلاء المستخدم الأكثر نشاطًا"
+
+msgid "Rank the busiest by"
+msgstr "ترتيب الأكثر نشاطًا حسب"
+
+msgid ""
+"Lists and pies count stored requests, which are sampled; traffic over time "
+"and per site count every request."
+msgstr ""
+"تحسب القوائم والمخططات الدائرية الطلبات المخزّنة، وهي عيّنة فقط؛ أما حركة "
+"المرور بمرور الوقت ولكل موقع فتحسب كل طلب."
+
+msgid "Traffic per Site"
+msgstr "حركة المرور لكل موقع"
+
+msgid "Requests per Site"
+msgstr "الطلبات لكل موقع"
+
+msgid "Traffic by Site"
+msgstr "حركة المرور حسب الموقع"
+
+msgid "Methods"
+msgstr "الطرق"
+
+msgid "Countries"
+msgstr "البلدان"
+
+msgid "TLS Protocols"
+msgstr "بروتوكولات TLS"
+
+msgid "Server Ports"
+msgstr "منافذ الخادم"
+
+msgid "Kind"
+msgstr "النوع"
+
+msgid "Method"
+msgstr "الطريقة"
+
+msgid "Path contains"
+msgstr "المسار يحتوي على"
+
+msgid "TLS Protocol"
+msgstr "بروتوكول TLS"
+
+msgid "Server Port"
+msgstr "منفذ الخادم"
+
+msgid "Rule"
+msgstr "القاعدة"
+
+msgid "Category"
+msgstr "الفئة"
+
+msgid "With Findings"
+msgstr "ذات اكتشافات"
+
+msgid "Slower Than (ms)"
+msgstr "أبطأ من (مللي ثانية)"
+
+msgid "Larger Than"
+msgstr "أكبر من"
+
+msgid "Critical"
+msgstr "حرج"
+
+msgid "None"
+msgstr "لا شيء"
+
+msgid "Injection"
+msgstr "الحقن"
+
+msgid "Path Traversal"
+msgstr "اجتياز المسار"
+
+msgid "Cross-Site Scripting"
+msgstr "البرمجة النصية عبر المواقع (XSS)"
+
+msgid "Probing"
+msgstr "الاستطلاع"
+
+msgid "Scanner"
+msgstr "الماسح"
+
+msgid "Abuse"
+msgstr "إساءة الاستخدام"
+
+msgid "Availability"
+msgstr "التوافر"
+
+msgid "Loopback"
+msgstr "عنوان الاسترجاع"
+
+msgid "Internal"
+msgstr "شبكة داخلية"
+
+msgid "VPN / CGNAT"
+msgstr "VPN / CGNAT"
+
+msgid "Link-local"
+msgstr "ارتباط محلي"
+
+msgid "Duration (ms)"
+msgstr "المدة (مللي ثانية)"
+
+msgid "Sent (bytes)"
+msgstr "المرسَل (بايت)"
+
+msgid "Received (bytes)"
+msgstr "المستلَم (بايت)"
+
+msgid "Severity (1 info – 5 critical)"
+msgstr "الخطورة (1 معلومات – 5 حرج)"
+
+msgid "is"
+msgstr "يساوي"
+
+msgid "is not"
+msgstr "لا يساوي"
+
+msgid "contains"
+msgstr "يحتوي على"
+
+msgid "does not contain"
+msgstr "لا يحتوي على"
+
+msgid "starts with"
+msgstr "يبدأ بـ"
+
+msgid "ends with"
+msgstr "ينتهي بـ"
+
+msgid "is one of"
+msgstr "إحدى القيم"
+
+msgid "is none of"
+msgstr "ليس أيًا من القيم"
+
+msgid "or"
+msgstr "أو"
+
+msgid "and"
+msgstr "و"
 
 msgid "Please input your E-mail!"
 msgstr "يرجى إدخال بريدك الإلكتروني!"
@@ -9687,9 +11071,6 @@ msgstr "متوسط PV اليومي"
 msgid "Avg Daily UV"
 msgstr "متوسط الزوار اليوميين"
 
-msgid "URL"
-msgstr "عنوان URL"
-
 msgid "TOP 10 URLs"
 msgstr "أفضل 10 عناوين URL"
 
@@ -9839,9 +11220,6 @@ msgstr "بحث النص الكامل"
 msgid "Search, e.g. status:5xx ip:10.0.0.0/8 -bot"
 msgstr "ابحث، مثل status:5xx ip:10.0.0.0/8 -bot"
 
-msgid "Method"
-msgstr "الطريقة"
-
 msgid "Any"
 msgstr "أي"
 
@@ -9866,9 +11244,6 @@ msgstr "الجهاز"
 msgid "Type or select device"
 msgstr "اكتب أو اختر الجهاز"
 
-msgid "Referer"
-msgstr "المرجع"
-
 msgid "https://..."
 msgstr "https://..."
 
@@ -9877,12 +11252,6 @@ msgstr "Mozilla/5.0..."
 
 msgid "Level"
 msgstr "المستوى"
-
-msgid "Client"
-msgstr "العميل"
-
-msgid "Request"
-msgstr "طلب"
 
 msgid "Searched as plain text: %{tokens}"
 msgstr "تم البحث كنص عادي: %{tokens}"
@@ -9983,9 +11352,6 @@ msgid ""
 "a sample"
 msgstr ""
 "مجموعة النتائج كبيرة جدًا بحيث لا يمكن جمعها بدقة، وهذه القيمة مستقراة من عينة"
-
-msgid "Traffic"
-msgstr "حركة المرور"
 
 msgid "Unique Pages"
 msgstr "صفحات فريدة"
@@ -10147,6 +11513,13 @@ msgstr ""
 "رفضت العقدة الهدف طلب ترقية المصادقة. تحقق من سجلات العقدة الهدف قبل إعادة "
 "المحاولة."
 
+msgid ""
+"The target node redirects to another address. Check the URL of the node and "
+"save its final address before retrying."
+msgstr ""
+"تعيد العقدة الهدف التوجيه إلى عنوان آخر. تحقق من عنوان URL للعقدة واحفظ "
+"عنوانها النهائي قبل إعادة المحاولة."
+
 msgid "The target node returned an invalid pairing response."
 msgstr "أعادت العقدة المستهدفة استجابة إقران غير صالحة."
 
@@ -10262,9 +11635,6 @@ msgstr "سر العقدة"
 msgid "Version"
 msgstr "إصدار"
 
-msgid "Authentication"
-msgstr "المُصادقة"
-
 msgid "Accept plugin sync"
 msgstr "قبول مزامنة الإضافات"
 
@@ -10279,9 +11649,6 @@ msgstr "بدأت المزامنة، وستظهر النتيجة عند اكتم�
 
 msgid "The selected content will be pushed to: %{nodes}"
 msgstr "سيتم دفع المحتوى المحدد إلى: %{nodes}"
-
-msgid "Streams"
-msgstr "Streams"
 
 msgid "Notification"
 msgstr "إشعار"
@@ -10461,6 +11828,18 @@ msgid ""
 "this value."
 msgstr ""
 "تجديد الشهادات عندما تكون صلاحيتها المتبقية أقل من أو تساوي هذه القيمة."
+
+msgid "Renew After Issuance"
+msgstr "التجديد بعد الإصدار"
+
+msgid ""
+"Also renew certificates this many days after they were issued, even if the "
+"threshold is not reached yet. 0 turns this off. With less than 7 days, "
+"renewals can run into the rate limits of the certificate authority."
+msgstr ""
+"تجديد الشهادات أيضًا بعد هذا العدد من الأيام من إصدارها، حتى لو لم يتم بلوغ "
+"الحد بعد. القيمة 0 توقف ذلك. عند تحديد أقل من 7 أيام، قد تبلغ عمليات التجديد "
+"حدود المعدل لدى سلطة الشهادات."
 
 msgid "Plugin System"
 msgstr "نظام الإضافات"
@@ -10729,6 +12108,54 @@ msgstr "القنوات التي تستقبل الإشعارات من Nginx UI."
 
 msgid "Terminal Start Command"
 msgstr "أمر البدء في المحطة الطرفية"
+
+msgid "Enable Traffic Inspection"
+msgstr "تفعيل فحص حركة المرور"
+
+msgid ""
+"Starts the receiver. Choose the sites to inspect under Intelligence, "
+"Coverage."
+msgstr "يشغّل المستقبِل. اختر المواقع المراد فحصها من رؤى حركة المرور > التغطية."
+
+msgid "Listen Address"
+msgstr "عنوان الاستماع"
+
+msgid "Database"
+msgstr "قاعدة البيانات"
+
+msgid "Country Lookup"
+msgstr "تحديد البلد"
+
+msgid "Extra Request Headers"
+msgstr "رؤوس طلب إضافية"
+
+msgid "Maximum Body Size"
+msgstr "الحد الأقصى لحجم نص الطلب"
+
+msgid "Keep Requests"
+msgstr "الاحتفاظ بالطلبات"
+
+msgid "Keep Findings and Summaries"
+msgstr "الاحتفاظ بالاكتشافات والملخصات"
+
+msgid "Maximum Database Size"
+msgstr "الحد الأقصى لحجم قاعدة البيانات"
+
+msgid "Stored Requests per Second"
+msgstr "الطلبات المخزّنة في الثانية"
+
+msgid ""
+"Observe only records and scores; enforce also blocks risky clients and is "
+"experimental."
+msgstr ""
+"وضع المراقبة يسجّل ويقيّم فقط؛ أما وضع الفرض فيحظر أيضًا العملاء ذوي المخاطر، "
+"وهو تجريبي."
+
+msgid "Block at Risk Score"
+msgstr "الحظر عند درجة المخاطر"
+
+msgid "Block For"
+msgstr "مدة الحظر"
 
 msgid "Enable Logrotate"
 msgstr "تفعيل Logrotate"
@@ -12127,11 +13554,14 @@ msgstr[3] "%{count} تغييرات غير محفوظة"
 msgstr[4] "%{count} تغييرًا غير محفوظ"
 msgstr[5] "%{count} تغيير غير محفوظ"
 
-msgid "Discard"
-msgstr "تجاهل"
+msgid "Discard all unsaved changes?"
+msgstr "هل تريد تجاهل جميع التغييرات غير المحفوظة؟"
 
 msgid "Keep editing"
 msgstr "متابعة التحرير"
+
+msgid "Discard"
+msgstr "تجاهل"
 
 msgid "Search settings"
 msgstr "البحث في الإعدادات"
@@ -12289,6 +13719,16 @@ msgstr "الصدفة التي تبدأها الطرفية على الويب."
 
 msgid "Go to terminal"
 msgstr "الذهاب إلى الطرفية"
+
+msgid ""
+"Traffic inspection: what nginx sends, how long it is kept, and whether risky "
+"clients are blocked."
+msgstr ""
+"فحص حركة المرور: ما يرسله nginx، ومدة الاحتفاظ به، وما إذا كان يتم حظر "
+"العملاء ذوي المخاطر."
+
+msgid "Go to intelligence"
+msgstr "الانتقال إلى رؤى حركة المرور"
 
 msgid "Logrotate"
 msgstr "تدوير السجلات"
@@ -12482,14 +13922,14 @@ msgstr "التجديد"
 msgid "Days"
 msgstr "أيام"
 
+msgid "Enter a number of days between 0 and 365"
+msgstr "أدخل عددًا من الأيام بين 0 و 365"
+
 msgid "This notification is disabled"
 msgstr "هذا الإشعار معطل"
 
 msgid "Failed to send test message"
 msgstr "فشل إرسال رسالة الاختبار"
-
-msgid "Database"
-msgstr "قاعدة البيانات"
 
 msgid "Maps"
 msgstr "الخرائط"
@@ -12519,6 +13959,137 @@ msgstr "الوكلاء"
 msgid "For Chinese user: https://cloud.nginxui.com/"
 msgstr "للمستخدمين الصين: /https://cloud.nginxui.com"
 
+msgid "Observe"
+msgstr "المراقبة"
+
+msgid "Enforce (experimental)"
+msgstr "الفرض (تجريبي)"
+
+msgid "Traffic Inspection"
+msgstr "فحص حركة المرور"
+
+msgid ""
+"Nginx sends each request of the inspected sites, and each session of the "
+"inspected streams, to Nginx UI over syslog. Nothing is written to log files "
+"and nothing is indexed. Requests are checked for attacks and kept in a "
+"database of their own that is pruned and vacuumed automatically."
+msgstr ""
+"يرسل Nginx كل طلب للمواقع المشمولة بالفحص، وكل جلسة للتدفقات المشمولة "
+"بالفحص، إلى Nginx UI عبر syslog. لا يُكتب شيء في ملفات السجل ولا تتم فهرسة أي "
+"شيء. يتم فحص الطلبات بحثًا عن الهجمات وتُحفظ في قاعدة بيانات مستقلة تُنظَّف "
+"وتُستعاد مساحتها الفارغة تلقائيًا."
+
+msgid "The UDP address nginx sends to. It must be reachable from nginx only."
+msgstr ""
+"عنوان UDP الذي يرسل إليه nginx. يجب ألا يكون الوصول إليه ممكنًا إلا من nginx."
+
+msgid "inspect.db next to app.ini"
+msgstr "الملف inspect.db بجوار app.ini"
+
+msgid ""
+"Adds the country of the client to every request, from the country database "
+"built into Nginx UI."
+msgstr ""
+"يضيف بلد العميل إلى كل طلب، من قاعدة بيانات البلدان المدمجة في Nginx UI."
+
+msgid "Capture"
+msgstr "البيانات المسجّلة"
+
+msgid ""
+"What nginx sends besides the request line, the status, the timing and the "
+"TLS and upstream details. Known credentials are replaced before anything is "
+"stored."
+msgstr ""
+"ما يرسله nginx إضافة إلى سطر الطلب والحالة والتوقيت وتفاصيل TLS وupstream. "
+"تُستبدل بيانات الاعتماد المعروفة قبل تخزين أي شيء."
+
+msgid ""
+"Headers to record in addition to the common ones, such as X-Api-Version."
+msgstr "الرؤوس المراد تسجيلها إضافة إلى الرؤوس الشائعة، مثل X-Api-Version."
+
+msgid "Header names"
+msgstr "أسماء الرؤوس"
+
+msgid ""
+"Off by default. Stores the body of uploads and form posts, never of "
+"responses."
+msgstr ""
+"متوقف افتراضيًا. يخزّن نص عمليات الرفع وإرسال النماذج، ولا يخزّن نص الاستجابات "
+"أبدًا."
+
+msgid ""
+"Needs $request_body in the inspection log format: turn on Request Body "
+"above. A longer body is cut to this size, not skipped. Bodies over "
+"client_body_buffer_size arrive empty."
+msgstr ""
+"يتطلب وجود المتغير ‎$request_body في تنسيق سجل الفحص: شغّل \"نص الطلب\" أعلاه. "
+"يُقتطع النص الأطول إلى هذا الحجم ولا يتم تجاهله. تصل النصوص التي تتجاوز "
+"client_body_buffer_size فارغة."
+
+msgid "Bytes"
+msgstr "بايت"
+
+msgid ""
+"The summaries count every request. Single requests are stored up to the rate "
+"below; requests with a finding or a server error are stored up to ten times "
+"that."
+msgstr ""
+"تحسب الملخصات كل طلب. تُخزَّن الطلبات الفردية بما لا يتجاوز المعدل أدناه؛ وتُخزَّن "
+"الطلبات التي تتضمن اكتشافًا أو خطأ خادم بما يصل إلى عشرة أضعاف ذلك."
+
+msgid "Hours"
+msgstr "ساعات"
+
+msgid "When the file grows past it, the oldest requests are removed first."
+msgstr "عندما يتجاوز الملف هذا الحجم، تُزال أقدم الطلبات أولًا."
+
+msgid "Blocking"
+msgstr "الحظر"
+
+msgid ""
+"Observe only records and scores. Enforce also blocks a client whose risk "
+"score reaches the threshold. Blocks reach nginx through the blocklist source "
+"of traffic inspection blocks; local, private and whitelisted addresses are "
+"never blocked automatically."
+msgstr ""
+"وضع المراقبة يسجّل ويقيّم فقط. أما وضع الفرض فيحظر أيضًا أي عميل تبلغ درجة "
+"مخاطره الحد المعيّن. تصل عمليات الحظر إلى nginx عبر مصدر قائمة الحظر لعمليات "
+"الحظر الناتجة عن فحص حركة المرور؛ ولا تُحظر العناوين المحلية والخاصة والمدرجة "
+"في القائمة البيضاء تلقائيًا أبدًا."
+
+msgid "Ordinary visitors can be blocked by mistake"
+msgstr "قد يُحظر زوار عاديون عن طريق الخطأ"
+
+msgid ""
+"Automatic blocking is experimental. Another website can make the browser of "
+"a visitor send requests that look like attacks, and everybody behind a "
+"shared address is blocked together."
+msgstr ""
+"الحظر التلقائي تجريبي. يمكن لموقع ويب آخر أن يجعل متصفح أحد الزوار يرسل "
+"طلبات تشبه الهجمات، كما يُحظر معًا كل من يستخدمون عنوانًا مشتركًا."
+
+msgid ""
+"To unblock somebody, remove the block under Intelligence, Blocks, and add an "
+"exception there so that it does not happen again. Going back to Observe "
+"stops new blocks; the present ones last until they end or are removed."
+msgstr ""
+"لإلغاء حظر شخص ما، أزل الحظر من رؤى حركة المرور > عمليات الحظر، وأضف استثناءً "
+"هناك حتى لا يتكرر ذلك. تؤدي العودة إلى المراقبة إلى إيقاف عمليات الحظر "
+"الجديدة؛ أما الحالية فتستمر حتى تنتهي أو تُزال."
+
+msgid "Open blocks"
+msgstr "فتح عمليات الحظر"
+
+msgid ""
+"A critical finding adds 20, a high one 10, a medium one 5. Scores halve "
+"every hour."
+msgstr ""
+"يضيف الاكتشاف الحرج 20، والمرتفع 10، والمتوسط 5. تنخفض الدرجات إلى النصف كل "
+"ساعة."
+
+msgid "Minutes"
+msgstr "دقائق"
+
 msgid ""
 "Logrotate, by default, is enabled in most mainstream Linux distributions for "
 "users who install Nginx UI on the host machine, so you don't need to modify "
@@ -12533,12 +14104,6 @@ msgstr ""
 "واجهة Nginx UI باستخدام حاويات Docker، يمكنك تمكين هذا الخيار يدويًا. سيقوم "
 "مجدول المهام crontab الخاص بواجهة Nginx UI بتنفيذ أمر تدوير السجلات في "
 "الفاصل الزمني الذي تحدده بالدقائق."
-
-msgid "Minutes"
-msgstr "دقائق"
-
-msgid "Listen Address"
-msgstr "عنوان الاستماع"
 
 msgid "Enter a valid IPv4 address"
 msgstr "أدخل عنوان IPv4 صالحًا"
@@ -12675,14 +14240,20 @@ msgstr ""
 msgid "Context window"
 msgstr "نافذة السياق"
 
-msgid "tokens"
-msgstr "رموز"
-
 msgid "Maximum output"
 msgstr "الحد الأقصى للإخراج"
 
+msgid "API input modalities"
+msgstr "أنواع إدخال API"
+
+msgid "Thinking modes"
+msgstr "أوضاع التفكير"
+
 msgid "Pricing per million tokens"
 msgstr "الأسعار لكل مليون رمز"
+
+msgid "tokens"
+msgstr "رموز"
 
 msgid "Global"
 msgstr "عالمي"
@@ -12695,6 +14266,15 @@ msgstr "دائم التشغيل"
 
 msgid "Input"
 msgstr "الإدخال"
+
+msgid "Output"
+msgstr "الإخراج"
+
+msgid "Cache read"
+msgstr "قراءة ذاكرة التخزين المؤقت"
+
+msgid "Cache write"
+msgstr "كتابة ذاكرة التخزين المؤقت"
 
 msgid ""
 "Leave blank to use the MiniMax global OpenAI-compatible endpoint: https://"
@@ -12735,9 +14315,6 @@ msgstr ""
 msgid "To use a local large model, deploy it with ollama, vllm or lmdeploy. "
 msgstr ""
 "لاستخدام نموذج كبير محلي، قم بنشره باستخدام ollama، أو vllm، أو lmdeploy."
-
-msgid "Connection"
-msgstr "اتصال"
 
 msgid "Regional endpoints"
 msgstr "نقاط النهاية الإقليمية"
@@ -13178,6 +14755,9 @@ msgstr "اسم السجل"
 msgid "Automatically extracted from server_name"
 msgstr "تم استخراجه تلقائيًا من server_name"
 
+msgid "No name in server_name belongs to this domain"
+msgstr "لا ينتمي أي اسم في server_name إلى هذا النطاق"
+
 msgid "IP Address / Target"
 msgstr "عنوان IP / الهدف"
 
@@ -13615,9 +15195,6 @@ msgstr ""
 msgid "Replace and save"
 msgstr "استبدال وحفظ"
 
-msgid "Replace"
-msgstr "استبدال"
-
 msgid "Configuration regenerated"
 msgstr "تم إعادة توليد الإعدادات"
 
@@ -13645,14 +15222,19 @@ msgid ""
 "certificates, "
 msgstr "ملاحظة، إذا كان ملف التكوين يتضمن تكوينات أو شهادات أخرى،"
 
-msgid "DNS record linked and server_name updated: %{name}"
-msgstr "تم ربط سجل DNS وتحديث server_name: %{name}"
+msgid "DNS record linked: %{names}"
+msgstr "تم ربط سجل DNS: %{names}"
+
+msgid ""
+"DNS record linked. The configuration text was not changed. Add to "
+"server_name: %{names}"
+msgstr "تم ربط سجل DNS. لم يتغير نص التكوين. أضف إلى server_name: %{names}"
+
+msgid "DNS record linked. Added to server_name: %{names}"
+msgstr "تم ربط سجل DNS. تمت الإضافة إلى server_name: %{names}"
 
 msgid "DNS record recreated successfully"
 msgstr "تم إعادة إنشاء سجل DNS بنجاح"
-
-msgid "Site configuration updated with recreated DNS record"
-msgstr "تم تحديث تكوين الموقع مع إعادة إنشاء سجل DNS"
 
 msgid "Failed to recreate DNS record"
 msgstr "فشل إعادة إنشاء سجل DNS"
@@ -14102,7 +15684,7 @@ msgstr ""
 "يحدّث كل موقع يستخدمه."
 
 msgid "Search snippets"
-msgstr "مقتطفات البحث"
+msgstr "البحث في المقتطفات"
 
 msgid "No snippets yet"
 msgstr "لا توجد مقاطع بعد"
@@ -14414,9 +15996,6 @@ msgstr "(يستبدل %{version})"
 msgid "Capabilities"
 msgstr "القدرات"
 
-msgid "None"
-msgstr "لا شيء"
-
 msgid "Recommended memory"
 msgstr "الذاكرة الموصى بها"
 
@@ -14492,9 +16071,6 @@ msgstr "لا توجد إضافات تطابق بحثك"
 
 msgid "The catalog is empty"
 msgstr "الفهرس فارغ"
-
-msgid "Failed to load the plugin marketplace"
-msgstr "فشل تحميل سوق الإضافات"
 
 msgid "Reloading the catalog"
 msgstr "جارٍ إعادة تحميل الفهرس"
@@ -14657,9 +16233,6 @@ msgstr[3] "%{count} إضافات"
 msgstr[4] "%{count} إضافة"
 msgstr[5] "%{count} إضافة"
 
-msgid "Unavailable"
-msgstr "غير متاح"
-
 msgid "Invalid address"
 msgstr "عنوان غير صالح"
 
@@ -14754,9 +16327,6 @@ msgstr ""
 "وافق فقط إذا كنت تثق بالمؤلف. تُسجَّل الموافقة وتُطلب مجددًا كلما تغيّرت الأذونات "
 "المطلوبة."
 
-msgid "Overview"
-msgstr "نظرة عامة"
-
 msgid "In sync"
 msgstr "متزامنة"
 
@@ -14777,9 +16347,6 @@ msgstr "الإضافة"
 
 msgid "Failed to load the plugin matrix"
 msgstr "فشل تحميل مصفوفة الإضافات"
-
-msgid "Plugin synchronized to %{count} node(s)"
-msgstr "تمت مزامنة الإضافة مع العقد (%{count})"
 
 msgid "Failed to synchronize the plugin"
 msgstr "فشلت مزامنة الإضافة"
@@ -15021,8 +16588,16 @@ msgstr "نجح اختبار الإعدادات"
 msgid "Settings test failed"
 msgstr "لم تجتز الإعدادات الاختبار"
 
+msgid ""
+"None of the selected nodes is enabled. Enable one of them or select another "
+"node."
+msgstr "لا توجد عقدة مفعّلة بين العقد المحددة. فعّل إحداها أو حدد عقدة أخرى."
+
 msgid "Sync %{name} to nodes"
 msgstr "مزامنة %{name} مع العقد"
+
+msgid "Disabled nodes are skipped."
+msgstr "يتم تخطي العقد المعطّلة."
 
 msgid "Leave every node unchecked to sync to all child nodes."
 msgstr "اترك كل العقد غير محددة للمزامنة مع كل العقد الفرعية."
@@ -15058,6 +16633,15 @@ msgstr "مزامنة إعدادات الإضافة أيضًا"
 
 msgid "Nodes: %{target}"
 msgstr "العقد: %{target}"
+
+msgid "The plugin was not synchronized to any node"
+msgstr "لم تتم مزامنة الإضافة مع أي عقدة"
+
+msgid "Plugin synchronized to %{count} node(s)"
+msgstr "تمت مزامنة الإضافة مع العقد (%{count})"
+
+msgid "Skipped: node disabled"
+msgstr "تم التخطي: العقدة معطّلة"
 
 msgctxt "list separator"
 msgid ", "
@@ -15096,7 +16680,7 @@ msgid "Current Version"
 msgstr "الإصدار الحالي"
 
 msgid "Arch"
-msgstr "أرك"
+msgstr "المعمارية"
 
 msgid "Executable Path"
 msgstr "مسار الملف التنفيذي"
@@ -15234,6 +16818,12 @@ msgstr "هاش (hash)"
 msgid "Random (random)"
 msgstr "عشوائي (random)"
 
+msgid "Needs nginx 1.29.6 or later"
+msgstr "يتطلب nginx 1.29.6 أو أحدث"
+
+msgid "Drain"
+msgstr "تفريغ"
+
 msgid "Upstream %{name} saved and Nginx reloaded"
 msgstr "تم حفظ Upstream %{name} وإعادة تحميل Nginx"
 
@@ -15249,8 +16839,79 @@ msgstr "مفتاح Hash"
 msgid "Consistent Hashing"
 msgstr "التشفير المتسق"
 
+msgid "State"
+msgstr "الحالة"
+
 msgid "Not available with this load balancing method"
 msgstr "غير متاح مع أسلوب توازن الحمل هذا"
+
+msgid ""
+"Drain keeps the clients already bound to the server and sends it no new "
+"ones. Off moves everyone to another server at once."
+msgstr ""
+"يُبقي التفريغ العملاء المرتبطين بالخادم ولا يرسل إليه عملاء جددًا. أما الإيقاف "
+"فينقل الجميع إلى خادم آخر فورًا."
+
+msgid ""
+"Session persistence is off, so a draining server gets no requests, the same "
+"as Off."
+msgstr ""
+"ثبات الجلسة متوقف، لذا لا يتلقى الخادم قيد التفريغ أي طلبات، كما في الإيقاف."
+
+msgid "Look Up Domains While Running"
+msgstr "البحث عن النطاقات أثناء التشغيل"
+
+msgid ""
+"Nginx follows address changes of the servers, and still starts when a domain "
+"cannot be resolved. Without it, one unknown domain keeps Nginx and all its "
+"sites from starting."
+msgstr ""
+"يتابع Nginx تغيّر عناوين الخوادم، ويبدأ حتى عند تعذّر العثور على أحد النطاقات. "
+"وبدون ذلك يمنع نطاق واحد غير معروف Nginx وجميع مواقعه من البدء."
+
+msgid "Needs nginx 1.27.3 or later"
+msgstr "يتطلب nginx 1.27.3 أو أحدث"
+
+msgid "DNS Servers"
+msgstr "خوادم DNS"
+
+msgid "Session Persistence"
+msgstr "ثبات الجلسة"
+
+msgid ""
+"Keeps a client on the same server with a cookie. Turn it on only for "
+"applications that store sessions on the server itself: it makes the load "
+"less even."
+msgstr ""
+"يُبقي العميل على الخادم نفسه باستخدام ملف تعريف ارتباط. فعّله فقط للتطبيقات "
+"التي تخزن الجلسات على الخادم ذاته، لأنه يجعل الحمل أقل توازنًا."
+
+msgid "Cookie Name"
+msgstr "اسم ملف تعريف الارتباط"
+
+msgid "Groups used by the same site need different names."
+msgstr "تحتاج المجموعات التي يستخدمها الموقع نفسه إلى أسماء مختلفة."
+
+msgid "Cookie Lifetime"
+msgstr "مدة ملف تعريف الارتباط"
+
+msgid "For example 1h; empty lasts until the browser is closed."
+msgstr "مثلًا 1h؛ إذا تُرك فارغًا يستمر حتى إغلاق المتصفح."
+
+msgid "Cookie Path"
+msgstr "مسار ملف تعريف الارتباط"
+
+msgid "Cookie Domain"
+msgstr "نطاق ملف تعريف الارتباط"
+
+msgid "Empty limits the cookie to the host of the request."
+msgstr "إذا تُرك فارغًا يقتصر ملف تعريف الارتباط على مضيف الطلب."
+
+msgid "Cookie Attributes"
+msgstr "سمات ملف تعريف الارتباط"
+
+msgid "Only when every site using this group is served over HTTPS"
+msgstr "فقط عندما تُقدَّم جميع المواقع التي تستخدم هذه المجموعة عبر HTTPS"
 
 msgid "Keepalive"
 msgstr "Keepalive"
@@ -15300,6 +16961,9 @@ msgstr "تفعيل الخادم %{address}"
 
 msgid "Disable server %{address}"
 msgstr "تعطيل الخادم %{address}"
+
+msgid "Takes only the clients already bound to it"
+msgstr "يقبل فقط العملاء المرتبطين به بالفعل"
 
 msgid ""
 "Create shared upstream groups with load balancing and reuse them across "
@@ -15423,14 +17087,8 @@ msgstr ""
 "إعداداتها في ملفها الخاص؛ يمكن تشغيل الخوادم وإيقافها من هنا. يمكن تحويل "
 "كتلة داخل موقع إلى مجموعة مشتركة يمكن لمواقع أخرى استخدامها أيضًا."
 
-msgid "30 days"
-msgstr "30 يومًا"
-
 msgid "All access logs"
 msgstr "جميع سجلات الوصول"
-
-msgid "Requests"
-msgstr "الطلبات"
 
 msgid "5xx Errors"
 msgstr "أخطاء 5xx"
@@ -15459,9 +17117,6 @@ msgstr "فتح قائمة السجلات"
 
 msgid "Access log"
 msgstr "سجل الوصول"
-
-msgid "Time range"
-msgstr "النطاق الزمني"
 
 msgid "Logs that do not record upstream servers: %{count}"
 msgstr "السجلات التي لا تسجّل خوادم upstream: %{count}"
@@ -15610,6 +17265,42 @@ msgstr "لوحة واحدة"
 
 msgid "Split view"
 msgstr "عرض مقسّم"
+
+#~ msgid "Server name is controlled by linked DNS record"
+#~ msgstr "اسم الخادم يخضع لسجل DNS المرتبط"
+
+#~ msgid "Cannot delete server_name while DNS is linked. Clear DNS link first."
+#~ msgstr "لا يمكن حذف server_name أثناء ارتباط DNS. قم بمسح ارتباط DNS أولاً."
+
+#~ msgid "DNS record linked and server_name updated: %{name}"
+#~ msgstr "تم ربط سجل DNS وتحديث server_name: %{name}"
+
+#~ msgid "Site configuration updated with recreated DNS record"
+#~ msgstr "تم تحديث تكوين الموقع مع إعادة إنشاء سجل DNS"
+
+#~ msgid ""
+#~ "The certificate for the domain is checked every 30 minutes and renewed "
+#~ "when its remaining validity reaches the threshold configured in settings."
+#~ msgstr ""
+#~ "يتم فحص شهادة النطاق كل 30 دقيقة ويتم تجديدها عندما تصل صلاحيتها المتبقية "
+#~ "إلى الحد المحدد في الإعدادات."
+
+#~ msgid ""
+#~ "Sites and streams that are not enabled are changed too, but Nginx cannot "
+#~ "test them."
+#~ msgstr ""
+#~ "يتم أيضًا تغيير المواقع والتدفقات غير المفعّلة، لكن Nginx لا يستطيع "
+#~ "اختبارها."
+
+#~ msgid ""
+#~ "The server block has another certificate with the key type of the new "
+#~ "one. Replace that one instead."
+#~ msgstr ""
+#~ "تحتوي كتلة الخادم على شهادة أخرى بنوع مفتاح الشهادة الجديدة. استبدل تلك "
+#~ "بدلاً من ذلك."
+
+#~ msgid "The file cannot be parsed"
+#~ msgstr "لا يمكن تحليل الملف"
 
 #~ msgid "Required Settings"
 #~ msgstr "الإعدادات المطلوبة"

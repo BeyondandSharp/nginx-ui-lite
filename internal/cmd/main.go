@@ -15,9 +15,19 @@ import (
 // server startup path.
 var serveRequested bool
 
-func NewAppCmd() *cli.Command {
-	serveRequested = false
-	cmd := &cli.Command{
+// PIDFilePath returns the PID file path parsed for the serve command. The
+// flag is declared on serve, so the root command's lookup cannot see the value
+// even when serve is run as the default command.
+func PIDFilePath(app *cli.Command) string {
+	serve := app.Command("serve")
+	if serve == nil {
+		return ""
+	}
+	return serve.String("pidfile")
+}
+
+func newAppCommand(serve *bool) *cli.Command {
+	return &cli.Command{
 		Name:  "nginx-ui",
 		Usage: "Yet another Nginx Web UI",
 		Commands: []*cli.Command{
@@ -25,7 +35,7 @@ func NewAppCmd() *cli.Command {
 				Name:  "serve",
 				Usage: "Start the Nginx-UI server",
 				Action: func(ctx context.Context, command *cli.Command) error {
-					serveRequested = true
+					*serve = true
 					return nil
 				},
 				Flags: []cli.Flag{
@@ -69,13 +79,19 @@ func NewAppCmd() *cli.Command {
 		DefaultCommand: "serve",
 		Version:        version.Version,
 	}
+}
+
+func NewAppCmd() *cli.Command {
+	serveRequested = false
+	serve := false
+	cmd := newAppCommand(&serve)
 
 	// Set the version printer
 	cli.VersionPrinter = VersionPrinter
 
 	if err := cmd.Run(context.Background(), os.Args); err != nil {
 		log.Fatal(err)
-	} else if !serveRequested {
+	} else if !serve && !serveRequested {
 		os.Exit(0)
 	}
 	return cmd

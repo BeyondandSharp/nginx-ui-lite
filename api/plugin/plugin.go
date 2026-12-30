@@ -33,7 +33,7 @@ type logsResponse struct {
 
 // GetPluginList returns every plugin this node knows about.
 func GetPluginList(c *gin.Context) {
-	c.JSON(http.StatusOK, plugin.GetManager().List())
+	c.JSON(http.StatusOK, internalmcp.StatusTextsFor(internalmcp.IsReadOnlyServiceTokenRequest(c), plugin.GetManager().List()))
 }
 
 // GetSpec advertises the plugin protocol this node implements.
@@ -321,8 +321,7 @@ func TestPluginSettings(c *gin.Context) {
 		Settings map[string]any `json:"settings"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
+		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 			cosy.ErrHandler(c, plugin.ErrSettingsTestTooLarge)
 			return
 		}
@@ -382,10 +381,17 @@ func GetPluginLogs(c *gin.Context) {
 	c.JSON(http.StatusOK, logsResponse{Lines: lines})
 }
 
+// outbound returns the context for work that sends requests. gin reuses c for
+// another request once the handler returns, while the connection pool of
+// net/http can still be dialing with the context it was given.
+func outbound(c *gin.Context) context.Context {
+	return cosy.RequestContext(c)
+}
+
 // detach keeps a mutation running after the client disconnects, so files and
 // database rows are never left half applied. Request values stay reachable.
 func detach(c *gin.Context) context.Context {
-	return context.WithoutCancel(c)
+	return context.WithoutCancel(outbound(c))
 }
 
 // pluginID reads and validates the :id route parameter.

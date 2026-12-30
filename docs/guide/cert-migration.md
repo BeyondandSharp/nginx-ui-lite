@@ -36,18 +36,20 @@ does not renew them.
 | [Client authentication usage is no longer issued](#client-auth-eku-removed) | Warning | Manual |
 | [DNS-01 validation is unavailable](#validation-unavailable) | Warning | Guided |
 | [Renewal threshold is too long for shorter lifetimes](#renewal-interval-too-long) | Warning | Guided |
+| [Certificates renew too soon after they were issued](#renew-after-issuance-too-short) | Warning | Guided |
 
 ## OCSP Must-Staple is no longer issued {#must-staple-unsupported}
 
-**Who is affected**: certificates issued by Let's Encrypt with **OCSP Must-Staple** turned on.
+**Who is affected**: certificates issued by Let's Encrypt with **OCSP Must Staple** turned on.
 
 **Why**: since 2025-05-07 Let's Encrypt rejects every new order and renewal that asks for OCSP Must-Staple, with the
 error `OCSP must-staple extension is no longer available`. Let's Encrypt ended its OCSP service on 2025-08-06. See the
 [Let's Encrypt announcement](https://letsencrypt.org/2024/12/05/ending-ocsp/).
 
-**What to do**: click **Fix** (or run `nginx-ui cert fix --cert <certificate> --rule must_staple_unsupported`). It turns
-OCSP Must-Staple off for the certificate. The certificate in use keeps the extension until it is issued again, so renew
-it afterwards with **Renew now** in the certificate editor.
+**What to do**: click **Turn off and reissue**. It turns OCSP Must-Staple off for the certificate and issues it again. On
+the command line, `nginx-ui cert fix --cert <certificate> --rule must_staple_unsupported` only turns the option off. The
+certificate in use keeps the extension until it is issued again, so renew it afterwards with **Renew now** in the certificate
+editor.
 
 **If ignored**: every renewal fails, and the certificate expires.
 
@@ -59,8 +61,8 @@ it afterwards with **Renew now** in the certificate editor.
 answer `404`. See the
 [Buypass announcement](https://www.buypass.com/products/tls-ssl-certificates/discontinues-issuance-of-tls-ssl-certificates).
 
-**What to do**: choose an ACME account of another certificate authority for the certificate (create one under
-**Certificates > ACME User** first if you have none), then issue the certificate again.
+**What to do**: click **Change ACME user** to open the certificate, and choose an ACME account of another certificate
+authority (create one under **Certificates > ACME User** first if you have none). Then select **Renew now**.
 
 **If ignored**: every renewal fails, and the certificate expires.
 
@@ -87,7 +89,7 @@ often:
   the Let's Encrypt [upcoming features](https://letsencrypt.org/upcoming-features/) and
   [profiles](https://letsencrypt.org/docs/profiles/).
 
-**What to do**: click **Fix** (or run `nginx-ui cert fix --cert <certificate> --rule auto_renewal_disabled`). It turns
+**What to do**: click **Turn on automatic renewal** (or run `nginx-ui cert fix --cert <certificate> --rule auto_renewal_disabled`). It turns
 automatic renewal back on.
 
 **If ignored**: you have to renew the certificate yourself before each expiry.
@@ -126,8 +128,9 @@ disabled or removed. HTTP-01 certificates are not checked.
 periods in which a certificate authority reuses an earlier validation are getting shorter too. See the Let's Encrypt
 [upcoming features](https://letsencrypt.org/upcoming-features/).
 
-**What to do**: the guide lets you choose an existing DNS credential for the certificate. If the provider is missing,
-install and enable the plugin that provides it.
+**What to do**: when the credential is missing, add one if needed (**Open DNS credentials**), then select it in the
+certificate editor and save. When the provider is missing, click **Open plugins**, and install and enable the plugin that
+provides it.
 
 **If ignored**: the next renewal fails.
 
@@ -150,6 +153,65 @@ section of `app.ini`) to at most half of the new lifetime: 32 days for 64-day ce
 **If ignored**: certificates renew more often than needed. Ignore this advisory for every certificate; it cannot be
 ignored per certificate.
 
+## Certificates renew too soon after they were issued {#renew-after-issuance-too-short}
+
+**Who is affected**: this advisory is about the node, not one certificate. It is reported when
+[`RenewAfterIssuanceDays`](./config-cert.md#renewafterissuancedays) is set to less than 7 days and the node renews Let's
+Encrypt certificates. Certificates on the `shortlived` profile are not counted, because they do not follow that option.
+
+**Why**: Let's Encrypt issues at most
+[5 certificates for the same set of domains in 7 days](https://letsencrypt.org/docs/rate-limits/#new-certificates-per-exact-set-of-identifiers)
+and allows one more every 34 hours after that. Renewing every day exceeds this limit. Renewing every few days leaves
+little room for retries, for issuing the certificate again by hand, and for other nodes that request the same
+certificate.
+
+**What to do**: set **Renew After Issuance** in **Preference > Cert** (or `RenewAfterIssuanceDays` in the `[cert]`
+section of `app.ini`) to at least 7 days, or to `0` to renew by the remaining validity alone.
+
+**If ignored**: Let's Encrypt can refuse a renewal. Nginx UI tries again after 12 hours, and the certificate in use stays
+valid meanwhile. Ignore this advisory for every certificate; it cannot be ignored per certificate.
+
+## Replacing a Certificate on Several Sites {#replace-on-sites}
+
+Renewing a certificate, or issuing it again with the same key type, writes over its files, so sites and streams need no
+change. Issuing it with another key type or from another configuration creates a new certificate with files of its own,
+and sites keep loading the old ones. To move them to the new certificate:
+
+1. In the certificates list, open the **⋯** menu of the **new** certificate and choose **Replace on sites/streams**.
+2. Select the sites and streams. The list shows the certificate each server block loads now; use **Certificate in use** to
+   show only the ones that load the old certificate.
+3. Review the changes and choose **Replace**.
+
+Only the `ssl_certificate` and `ssl_certificate_key` values you selected change, always as a pair. Nginx UI saves the
+previous version of every file in its history, writes all files, then tests the configuration and reloads Nginx once. If
+any step fails, every file gets its previous content back.
+
+Some rows cannot be selected, and say why:
+
+| Situation | What to do |
+| --- | --- |
+| The certificate or its key is set in an included file | Change that file. Other files may share it. |
+| A path contains a variable, or is not a file path | Change the site by hand. |
+| The certificate is set outside a server block | Change it by hand. It also applies to other sites. |
+| The server block has another certificate with the key type of the new one | Replace that one. Nginx serves one certificate per key type, so a server with an ECDSA and an RSA certificate keeps both this way. If two already have that key type, remove one by hand first. |
+| The server block has another certificate whose key type cannot be read, such as one outside the Nginx configuration directory | Change the site by hand. |
+| The file cannot be read or parsed | Check its permissions and its syntax. |
+| The site is in maintenance mode | Turn maintenance mode off first. |
+| An [ingress](./ingress.md) generates the site | Change the ingress. |
+| Nginx loads a copy of the file from `sites-enabled` or `streams-enabled` instead of a link | Replace the copy with a link, or change it by hand. |
+
+- **Server names**: when the new certificate is not valid for a name of a selected server block, the replacement needs your
+  confirmation. Regular expressions and names ending in `.*` cannot be compared and are only listed.
+- **Relative paths** are recognized and become absolute.
+- **Disabled sites and streams** are changed too, but Nginx tests only the files it loads.
+- **Changed files**: when a selected file, or the certificate, changed after the list was loaded, nothing is written and the
+  list is loaded again.
+- **Other nodes**: changed files are sent to their sync nodes together with the certificate, like after saving each site.
+  Every node tests its copy itself. A failure there is reported as a notification and does not undo the change on this
+  node.
+
+The old certificate stays in the list and keeps renewing. Delete it once **Used By** shows that nothing loads it.
+
 ## Ignoring Advisories
 
 When an advisory does not apply to you, ignore it. An ignore has one of three scopes:
@@ -158,11 +220,12 @@ When an advisory does not apply to you, ignore it. An ignore has one of three sc
 | --- | --- |
 | One advisory of one certificate | That advisory of that certificate. |
 | Every advisory of one certificate | Everything reported for that certificate. |
-| One advisory for every certificate | That advisory for all certificates, now and later. The node level advisory `renewal_interval_too_long` is ignored this way. |
+| One advisory for every certificate | That advisory for all certificates, now and later. The node level advisories `renewal_interval_too_long` and `renew_after_issuance_too_short` are ignored this way. |
 
 An ignore is permanent: it stays until you restore it, and it survives renewals. It is removed together with its
 certificate. Ignored advisories are not counted under **Needs action**, never trigger a notification and do not change
-the exit status of `audit`. They are still listed when you choose to show ignored advisories, and their fix still works.
+the exit status of `audit`. The migration guide lists every ignore under **Ignored**, where **Restore** removes it. The `fix` commands
+still work on ignored advisories.
 
 ## Notifications
 

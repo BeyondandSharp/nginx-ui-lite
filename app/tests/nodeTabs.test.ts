@@ -37,6 +37,7 @@ describe('preference section visibility', () => {
       'plugin',
       'health_check',
       'terminal',
+      'inspect',
       'logrotate',
       'geolite',
     ])

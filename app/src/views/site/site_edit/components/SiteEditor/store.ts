@@ -42,8 +42,6 @@ export const useSiteEditorStore = defineStore('siteEditor', () => {
   const filename = ref('')
   const filepath = ref('')
   const issuingCert = ref(false)
-  const dnsLinked = ref(false) // Track if DNS is linked
-  const linkedDNSName = ref('') // Store linked DNS name
   // A site generated from an ingress is rewritten by the next reconcile, so
   // the editor locks it unless the operator explicitly chooses to edit anyway;
   // the changes are then sent with the force flag.
@@ -93,8 +91,6 @@ export const useSiteEditorStore = defineStore('siteEditor', () => {
     filename.value = ''
     filepath.value = ''
     issuingCert.value = false
-    dnsLinked.value = false
-    linkedDNSName.value = ''
     forceManaged.value = false
     savedText = ''
     savedConfig = null
@@ -222,10 +218,11 @@ export const useSiteEditorStore = defineStore('siteEditor', () => {
     }
     catch (error) {
       // A dismissed confirmation left the file untouched and was explained
-      // by its own dialog, so the editor keeps the content as it is instead
-      // of reporting a parse error and reloading from disk.
+      // by its own dialog, so it is not reported as a parse error. Either way
+      // the editor keeps what the operator wrote: the file still holds the
+      // previous version, and loading it would discard the changes.
       if (!isRestrictedDirectivesNotApplied(error))
-        await handleParseError(error as CosyError)
+        await showParseError(error as CosyError)
       throw error
     }
     finally {
@@ -233,10 +230,15 @@ export const useSiteEditorStore = defineStore('siteEditor', () => {
     }
   }
 
-  async function handleParseError(e: CosyError) {
+  async function showParseError(e: CosyError) {
     console.error(e)
     parseErrorStatus.value = true
     parseErrorMessage.value = await translateError(e)
+  }
+
+  // For a file that could not be loaded: shows its text next to the error.
+  async function handleParseError(e: CosyError) {
+    await showParseError(e)
     const target = name.value
     config.getItem(`sites-available/${encodeURIComponent(target)}`).then(r => {
       // Another site may have taken over the store while this was in flight.
@@ -283,6 +285,26 @@ export const useSiteEditorStore = defineStore('siteEditor', () => {
 
     if (r.tokenized)
       ngxConfigStore.setNgxConfig(r.tokenized)
+  }
+
+  /**
+   * Puts a version from the history into the editor. Basic mode saves the
+   * structured form, so the text has to be parsed into it first.
+   */
+  async function restoreContent(content: string) {
+    if (!advanceMode.value) {
+      const seq = loadSeq
+      const restored: NgxConfig = await ngx.tokenize_config(content)
+      // Another site may have taken over the store while this was in flight.
+      if (seq !== loadSeq)
+        return
+      ngxConfigStore.setNgxConfig({
+        ...restored,
+        name: ngxConfig.value.name,
+        file_name: ngxConfig.value.file_name,
+      })
+    }
+    configText.value = content
   }
 
   async function handleModeChange(advanced: CheckedType) {
@@ -380,8 +402,6 @@ export const useSiteEditorStore = defineStore('siteEditor', () => {
     getTLSServerIssues,
     getConfigWithoutIncompleteTLSServers,
     buildConfig,
-    dnsLinked,
-    linkedDNSName,
     forceManaged,
     managedIngress,
     isManagedLocked,
@@ -389,6 +409,7 @@ export const useSiteEditorStore = defineStore('siteEditor', () => {
     reset,
     save,
     hasUnsavedChanges,
+    restoreContent,
     handleModeChange,
   }
 })

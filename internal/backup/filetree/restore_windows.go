@@ -32,6 +32,12 @@ func renamePath(oldpath, newpath string) error {
 	return retryWindowsPathOp(func() error { return os.Rename(oldpath, newpath) })
 }
 
+// isCrossDeviceError is not used on Windows; moving a directory to a different
+// volume is not part of the restore flow there.
+func isCrossDeviceError(error) bool {
+	return false
+}
+
 // removeAllPath removes path and its contents, retrying transient sharing
 // errors so a short-lived handle does not leave the rollback tree behind.
 func removeAllPath(path string) error {

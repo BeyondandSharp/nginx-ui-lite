@@ -26,9 +26,11 @@ import (
 	"github.com/0xJacky/Nginx-UI/internal/event"
 	"github.com/0xJacky/Nginx-UI/internal/helper"
 	"github.com/0xJacky/Nginx-UI/internal/ingress"
+	"github.com/0xJacky/Nginx-UI/internal/inspect"
 	"github.com/0xJacky/Nginx-UI/internal/mcp"
 	"github.com/0xJacky/Nginx-UI/internal/nginx_log"
 	"github.com/0xJacky/Nginx-UI/internal/nodeauth"
+	"github.com/0xJacky/Nginx-UI/internal/notification"
 	"github.com/0xJacky/Nginx-UI/internal/passkey"
 	"github.com/0xJacky/Nginx-UI/internal/plugin"
 	"github.com/0xJacky/Nginx-UI/internal/plugin/capability"
@@ -109,6 +111,8 @@ func InitAfterDatabase(ctx context.Context) {
 	agent := agentmode.Enabled()
 
 	syncs := []func(ctx context.Context){
+		// First: the others may send notifications.
+		notification.Init,
 		// An agent authenticates requests as the initial user, which node
 		// authentication sets.
 		InitUser,
@@ -152,6 +156,7 @@ func InitAfterDatabase(ctx context.Context) {
 		asyncs = append(asyncs, user.InitTokenCache)
 	}
 	asyncs = append(asyncs, ingress.Start)
+	asyncs = append(asyncs, inspect.Start)
 	if !agent {
 		// Replicating access lists and retrying password-file pushes belong
 		// to the controller that manages the nodes.
@@ -335,6 +340,7 @@ func CheckAndCleanupOTA() {
 func initPluginCapabilities(ctx context.Context) {
 	manager := plugin.GetManager()
 	capability.RegisterDNS01(manager)
+	capability.RegisterDNSRecords(manager)
 	capability.RegisterNotify(manager)
 	capability.RegisterProbe(manager)
 	capability.RegisterMCP(manager)

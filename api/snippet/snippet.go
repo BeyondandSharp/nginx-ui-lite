@@ -2,6 +2,7 @@ package snippet
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/0xJacky/Nginx-UI/api"
@@ -252,7 +253,11 @@ func SaveSnippetSync(c *gin.Context) {
 			return
 		}
 		var err error
-		if summary, err = clustersync.SyncDirectory(c, dir, json.SyncNodeIds, json.SyncOverwrite); err != nil {
+		// gin reuses c after the handler, when a connection may still be dialing.
+		summary, err = clustersync.SyncDirectory(cosy.RequestContext(c), dir, json.SyncNodeIds, json.SyncOverwrite)
+		// Nodes that are disabled or deleted get nothing now and stay targets,
+		// also when no enabled one is left.
+		if err != nil && !errors.Is(err, clustersync.ErrNoTargetNode) {
 			cosy.ErrHandler(c, err)
 			return
 		}

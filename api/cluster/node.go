@@ -15,6 +15,7 @@ import (
 	"github.com/0xJacky/Nginx-UI/internal/cache"
 	internalCluster "github.com/0xJacky/Nginx-UI/internal/cluster"
 	"github.com/0xJacky/Nginx-UI/internal/event"
+	internalmcp "github.com/0xJacky/Nginx-UI/internal/mcp"
 	"github.com/0xJacky/Nginx-UI/internal/middleware"
 	"github.com/0xJacky/Nginx-UI/internal/nodeauth"
 	"github.com/0xJacky/Nginx-UI/model"
@@ -137,7 +138,7 @@ func GetNode(c *gin.Context) {
 	if !ok {
 		return
 	}
-	c.JSON(http.StatusOK, newNodeResponse(node))
+	c.JSON(http.StatusOK, internalmcp.StatusTextsFor(internalmcp.IsReadOnlyServiceTokenRequest(c), newNodeResponse(node)))
 }
 
 func GetNodeList(c *gin.Context) {
@@ -147,8 +148,9 @@ func GetNodeList(c *gin.Context) {
 			return tx.Where("enabled = ?", cast.ToInt(cast.ToBool(c.Query("enabled"))))
 		})
 	}
+	readOnly := internalmcp.IsReadOnlyServiceTokenRequest(c)
 	core.SetTransformer(func(node *model.Node) any {
-		return newNodeResponse(node)
+		return internalmcp.StatusTextsFor(readOnly, newNodeResponse(node))
 	})
 	api.SortableColumns(core, "name", "url", "enabled", "created_at", "updated_at").List()
 }
@@ -185,14 +187,15 @@ func AddNode(c *gin.Context) {
 		AuthUpgradeStatus: authUpgradeStatus,
 		AuthUpgradeStep:   authUpgradeStep,
 	}
+	acceptsPlugins := node.AcceptPluginSync
 	database := model.UseDB()
 	err = database.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Create(node).Error; err != nil {
 			return err
 		}
-		if !node.AcceptPluginSync {
-			// The column carries a true default, so opting out has to be
-			// written back explicitly.
+		if !acceptsPlugins {
+			// The column carries a true default, which the insert also writes
+			// back into node, so opting out has to be stored explicitly.
 			if err := tx.Model(node).Update("accept_plugin_sync", false).Error; err != nil {
 				return err
 			}

@@ -9,7 +9,6 @@ import (
 	"github.com/0xJacky/Nginx-UI/internal/certadvisory"
 	"github.com/0xJacky/Nginx-UI/internal/site"
 	"github.com/0xJacky/Nginx-UI/model"
-	"github.com/0xJacky/Nginx-UI/settings"
 	"github.com/gin-gonic/gin"
 	"github.com/samber/lo"
 	"github.com/uozi-tech/cosy/logger"
@@ -48,7 +47,7 @@ type certListSummary struct {
 var overviewNow = time.Now
 
 func buildOverview(m *model.Cert, info *cert.Info) cert.Overview {
-	return cert.BuildOverview(m, info, overviewNow(), settings.CertSettings.GetCertRenewalInterval())
+	return cert.BuildOverview(m, info, overviewNow(), cert.CurrentRenewalPolicy())
 }
 
 // applyCertKeyword matches the keyword against the name and the domains.

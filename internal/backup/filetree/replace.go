@@ -29,6 +29,9 @@ func ReplaceDirectory(candidate, destination string) error {
 // ApplyDirectoryWithRollback replaces destination with candidate while keeping
 // a rollback snapshot. The caller must Commit or Rollback the returned change.
 // Mounted destinations are cleared and refilled instead of being renamed.
+// renameDirectory is a seam for tests.
+var renameDirectory = renamePath
+
 func ApplyDirectoryWithRollback(candidate, destination string) (AppliedChange, error) {
 	parent := filepath.Dir(destination)
 	if err := os.MkdirAll(parent, 0o755); err != nil {
@@ -58,8 +61,10 @@ func ApplyDirectoryWithRollback(candidate, destination string) (AppliedChange, e
 	}
 	rollbackPath := filepath.Join(rollbackDir, "original")
 
-	if err := renamePath(destination, rollbackPath); err != nil {
-		if IsDeviceBusyError(err) {
+	if err := renameDirectory(destination, rollbackPath); err != nil {
+		// A container without a volume for this directory may keep it in an
+		// image layer, and overlayfs refuses to move a directory from there.
+		if IsDeviceBusyError(err) || isCrossDeviceError(err) {
 			_ = removeAllPath(rollbackDir)
 			return applyMountedDirectoryWithRollback(candidate, destination)
 		}

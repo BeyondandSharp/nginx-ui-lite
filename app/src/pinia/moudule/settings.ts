@@ -1,6 +1,18 @@
 import gettext from '@/gettext'
 import { normalizeLanguageCode } from '@/lib/helper/i18n'
 
+// The store is also imported by unit tests without a browser environment.
+const memoryStorage = {
+  getItem: () => null,
+  setItem: () => {},
+}
+const persistStorage = typeof localStorage === 'undefined'
+  ? memoryStorage
+  : localStorage
+const storageName = typeof window === 'undefined'
+  ? 'main'
+  : window.name || 'main'
+
 export const useSettingsStore = defineStore('settings', {
   state: () => ({
     language: '',
@@ -45,12 +57,12 @@ export const useSettingsStore = defineStore('settings', {
   },
   persist: [
     {
-      key: `LOCAL_${window.name || 'main'}`,
-      storage: localStorage,
+      key: `LOCAL_${storageName}`,
+      storage: persistStorage,
       pick: ['node', 'server_name', 'route_path'],
     },
     {
-      storage: localStorage,
+      storage: persistStorage,
       pick: ['language', 'theme', 'preference_theme'],
     },
   ],

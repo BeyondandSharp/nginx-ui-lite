@@ -141,12 +141,16 @@ func Proxy() gin.HandlerFunc {
 		route := c.FullPath()
 		isServiceToken := internalmcp.IsServiceTokenRequest(c)
 		hidesStoredSecrets := internalmcp.IsReadOnlyServiceTokenRequest(c)
+		if hidesStoredSecrets && refuseReadOnlyProxyRequest(c, route) {
+			return
+		}
 		configureProxyDirector(proxy, proxyRequiresIdentityEncoding(route, isServiceToken, hidesStoredSecrets))
 		director := proxy.Director
 		proxy.Director = func(request *http.Request) {
 			director(request)
 			setProxyVerifiedTwoFactor(request, c)
 			setProxyReadOnlyServiceToken(request, route, hidesStoredSecrets)
+			takeProxyCatalogSource(request, route, hidesStoredSecrets)
 		}
 		configureProxyResponse(proxy, id, route, isServiceToken, hidesStoredSecrets, logger.GetLogger().Warnw)
 
@@ -224,6 +228,10 @@ func configureProxyResponse(
 					return err
 				}
 			}
+		} else if hidesStoredSecrets {
+			if err := redactProxyError(resp, route); err != nil {
+				return err
+			}
 		}
 		if shouldLogProxyResponse(upstreamStatus) {
 			logProxyResponse(warn, nodeID, route, resp, upstreamStatus)
@@ -235,7 +243,9 @@ func configureProxyResponse(
 // proxyRequiresIdentityEncoding asks the child for an uncompressed body when
 // the controller has to rewrite the response before relaying it.
 func proxyRequiresIdentityEncoding(route string, isServiceToken, hidesStoredSecrets bool) bool {
-	return (isServiceToken && serviceTokenRedactedResponseFields[route] != nil) ||
+	_, redactsErrors := readOnlyServiceTokenErrorRoutes[route]
+	return (hidesStoredSecrets && redactsErrors) ||
+		(isServiceToken && serviceTokenRedactedResponseFields[route] != nil) ||
 		(isServiceToken && serviceTokenProxyRedactions[route] != nil) ||
 		(hidesStoredSecrets && readOnlyServiceTokenProxyRedactions[route] != nil)
 }
@@ -265,6 +275,16 @@ func readProxyJSONResponse(response *http.Response, route string) (map[string]an
 	body, err := readProxyResponseBody(response, route)
 	if err != nil {
 		return nil, err
+	}
+
+	if answersBareList(route) {
+		// A bare list is handled like the list of any other answer, see
+		// rewriteProxyJSONResponse.
+		var list []any
+		if err := json.Unmarshal(body, &list); err != nil {
+			return nil, fmt.Errorf("redact service token response for %s: %w", route, err)
+		}
+		return map[string]any{"data": list}, nil
 	}
 
 	var payload map[string]any
@@ -415,6 +435,10 @@ func rewriteProxyJSONResponse(response *http.Response, route string, redact prox
 		}
 		return refuseProxyResponse(response, route, refusal)
 	}
+	if answersBareList(route) {
+		return writeProxyJSONResponse(response, route, payload["data"])
+	}
+	selectProxyCatalogSource(payload, route, response.Request)
 	return writeProxyJSONResponse(response, route, payload)
 }
 

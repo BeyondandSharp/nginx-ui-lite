@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/0xJacky/Nginx-UI/internal/nginx"
 	"github.com/0xJacky/Nginx-UI/settings"
@@ -112,8 +113,8 @@ func Restore(options RestoreOptions) (RestoreResult, error) {
 	var applied []appliedReplacement
 	rollback := func(cause error) error {
 		rollbackErrors := []error{cause}
-		for index := len(applied) - 1; index >= 0; index-- {
-			if rollbackErr := applied[index].Rollback(); rollbackErr != nil {
+		for _, a := range slices.Backward(applied) {
+			if rollbackErr := a.Rollback(); rollbackErr != nil {
 				rollbackErrors = append(rollbackErrors, rollbackErr)
 			}
 		}
@@ -188,20 +189,6 @@ func (plan *stagedNginxRestore) Cleanup() {
 	}
 }
 
-// restoreNginxConfigs restores nginx configuration files
-func restoreNginxConfigs(nginxBackupDir string) error {
-	plan, err := prepareNginxConfigs(nginxBackupDir)
-	if err != nil {
-		return err
-	}
-	defer plan.Cleanup()
-	applied, err := plan.Apply()
-	if err != nil {
-		return err
-	}
-	return applied.Commit()
-}
-
 type stagedNginxUIRestore struct {
 	replacements    []stagedFileReplacement
 	removals        []string
@@ -234,6 +221,22 @@ func prepareNginxUIConfig(nginxUIBackupDir string, trustLevel ManifestTrust) (*s
 	if err != nil {
 		return nil, err
 	}
+	dbName, err := restoredDatabaseName(configContent)
+	if err != nil {
+		return nil, err
+	}
+	srcDBPath := filepath.Join(nginxUIBackupDir, dbName+".db")
+	destDBPath := filepath.Join(configDir, dbName+".db")
+
+	// A new server has no session secret to keep, and an instance without one
+	// counts as not installed. The restored accounts are the installation, so
+	// give them a secret; a backup without a database leaves the setup open.
+	if _, statErr := os.Stat(srcDBPath); preserveProtected && statErr == nil {
+		if configContent, err = settings.EnsureSessionSecret(configContent); err != nil {
+			return nil, err
+		}
+	}
+
 	stagedConfig, err := stageBytes(cosysettings.ConfPath, configContent, 0o600)
 	if err != nil {
 		return nil, err
@@ -246,13 +249,6 @@ func prepareNginxUIConfig(nginxUIBackupDir string, trustLevel ManifestTrust) (*s
 		plan.Cleanup()
 		return nil, cause
 	}
-
-	dbName, err := restoredDatabaseName(configContent)
-	if err != nil {
-		return fail(err)
-	}
-	srcDBPath := filepath.Join(nginxUIBackupDir, dbName+".db")
-	destDBPath := filepath.Join(configDir, dbName+".db")
 
 	plan.removals = []string{destDBPath + "-wal", destDBPath + "-shm"}
 	if _, err := os.Stat(srcDBPath); err == nil {
@@ -273,23 +269,6 @@ func prepareNginxUIConfig(nginxUIBackupDir string, trustLevel ManifestTrust) (*s
 		return fail(err)
 	}
 	return plan, nil
-}
-
-// restoreNginxUIConfig restores nginx-ui configuration files.
-func restoreNginxUIConfig(nginxUIBackupDir string, trustLevel ManifestTrust) ([]string, error) {
-	plan, err := prepareNginxUIConfig(nginxUIBackupDir, trustLevel)
-	if err != nil {
-		return nil, err
-	}
-	defer plan.Cleanup()
-	applied, err := plan.Apply()
-	if err != nil {
-		return nil, err
-	}
-	if err := applied.Commit(); err != nil {
-		return nil, err
-	}
-	return plan.skippedSettings, nil
 }
 
 func restoredDatabaseName(configContent []byte) (string, error) {

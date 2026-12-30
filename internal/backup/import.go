@@ -804,7 +804,10 @@ func (r *importRun) importRow(target *importTargetTable, sourceValues map[string
 		return importRowFailed, []string{failure}, nil
 	}
 
-	clearedColumns := r.clearInstanceBoundColumns(target, values)
+	clearedColumns, err := r.clearInstanceBoundColumns(target, values)
+	if err != nil {
+		return importRowFailed, nil, err
+	}
 	r.clearSyncNodeIDs(values)
 
 	existing, err := r.findConflict(target, values)
@@ -1331,9 +1334,13 @@ func importJSONInteger(value any) (int64, bool) {
 
 // clearInstanceBoundColumns sets the encrypted and instance-bound columns of an
 // inserted row to NULL and returns the names of the columns that had data.
-func (r *importRun) clearInstanceBoundColumns(target *importTargetTable, values map[string]any) []string {
+func (r *importRun) clearInstanceBoundColumns(target *importTargetTable, values map[string]any) ([]string, error) {
 	cleared := make([]string, 0)
-	for _, credential := range portableCredentialColumns {
+	columns, err := portableCredentialColumns(r.tx)
+	if err != nil {
+		return nil, err
+	}
+	for _, credential := range columns {
 		if credential.table != target.name {
 			continue
 		}
@@ -1359,7 +1366,7 @@ func (r *importRun) clearInstanceBoundColumns(target *importTargetTable, values 
 		}
 		values[instanceBound.column] = nil
 	}
-	return cleared
+	return cleared, nil
 }
 
 func (r *importRun) clearSyncNodeIDs(values map[string]any) {

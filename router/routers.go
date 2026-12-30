@@ -22,6 +22,7 @@ import (
 	"github.com/0xJacky/Nginx-UI/api/geolite"
 	"github.com/0xJacky/Nginx-UI/api/host"
 	"github.com/0xJacky/Nginx-UI/api/ingress"
+	"github.com/0xJacky/Nginx-UI/api/inspect"
 	"github.com/0xJacky/Nginx-UI/api/license"
 	"github.com/0xJacky/Nginx-UI/api/llm"
 	"github.com/0xJacky/Nginx-UI/api/nginx"
@@ -163,6 +164,8 @@ func InitRouter() {
 			register(w)
 		}
 	}
+
+	middleware.UseRegisteredRoutes(r.Routes())
 }
 
 // NodeRouters are mounted behind AuthRequired without Proxy. Their routes
@@ -209,6 +212,7 @@ var ProxiedRouters = []func(*gin.RouterGroup){
 	nginxLog.InitRouter,
 	upstream.InitHTTPRouter,
 	ingress.InitRouter,
+	inspect.InitRouter,
 	func(g *gin.RouterGroup) { g.GET("/geolite/status", geolite.GetStatus) },
 }
 
@@ -224,5 +228,6 @@ var ProxiedWebSocketRouters = []func(*gin.RouterGroup){
 	system.InitWebSocketRouter,
 	nginx.InitWebSocketRouter,
 	cluster.InitWebSocketRouter,
+	inspect.InitWebSocketRouter,
 	func(w *gin.RouterGroup) { w.GET("/geolite/download", geolite.DownloadGeoLiteDB) },
 }

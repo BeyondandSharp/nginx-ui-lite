@@ -4,6 +4,7 @@ package filetree
 
 import (
 	"bufio"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -20,6 +21,12 @@ func isPlatformBusyError(err error) bool {
 // sharing violations Windows reports, so it runs once.
 func renamePath(oldpath, newpath string) error {
 	return os.Rename(oldpath, newpath)
+}
+
+// isCrossDeviceError reports whether err is EXDEV, which overlayfs answers for
+// a directory that comes from an image layer and cannot be moved.
+func isCrossDeviceError(err error) bool {
+	return errors.Is(err, syscall.EXDEV)
 }
 
 // removeAllPath removes path and its contents.

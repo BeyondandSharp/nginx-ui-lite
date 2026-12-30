@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -60,8 +61,17 @@ type ConfigPayload struct {
 	// It is set by the reissue that follows an advisory fix, where the user
 	// asked for a new certificate and not for a change of the renewal.
 	KeepRenewalState bool `json:"keep_renewal_state"`
+	// renewalOf is the record an automatic renewal was decided on. IssueCert
+	// renews nothing when the record has changed since, see errRenewalObsolete.
+	renewalOf *model.Cert
+	// recordFailure stores why the issuance failed. IssueCert calls it while it
+	// holds the certificate lock.
+	recordFailure func(error)
 	// filesWritten is set once WriteFile has replaced both files.
 	filesWritten bool
+	// revokeOldErr is why the certificate this issuance replaced could not be
+	// revoked, although RevokeOld asked for it.
+	revokeOldErr error
 }
 
 func (c *ConfigPayload) GetACMEUser() (user *model.AcmeUser, err error) {
@@ -322,6 +332,18 @@ func notifyCertificateRelocated(name, previousPath, currentPath string) {
 		map[string]any{"name": name, "path": currentPath, "previous_path": previousPath})
 }
 
+// notifyOldCertificateNotRevoked warns when the issuance described by payload
+// worked but the certificate it replaced could not be revoked. The record holds
+// the new certificate by then, so nothing revokes the old one later.
+func notifyOldCertificateNotRevoked(name string, payload *ConfigPayload) {
+	if payload.revokeOldErr == nil {
+		return
+	}
+	notification.Warning("Old Certificate Not Revoked",
+		"The new certificate %{name} was issued, but the old one could not be revoked and may stay valid until it expires: %{error}",
+		buildAutoRenewNotificationDetails(name, payload.revokeOldErr))
+}
+
 // ChallengeConfigCredentialID names the credential the core resolved for the
 // challenge. Plugins may define more keys.
 const ChallengeConfigCredentialID = "credential_id"
@@ -331,9 +353,7 @@ const ChallengeConfigCredentialID = "credential_id"
 // copy, so callers may modify it freely.
 func (c *ConfigPayload) EffectiveChallengeConfig() map[string]any {
 	out := make(map[string]any, len(c.ChallengeConfig)+1)
-	for k, v := range c.ChallengeConfig {
-		out[k] = v
-	}
+	maps.Copy(out, c.ChallengeConfig)
 	if _, ok := out[ChallengeConfigCredentialID]; !ok && c.DNSCredentialID != 0 {
 		out[ChallengeConfigCredentialID] = strconv.FormatUint(c.DNSCredentialID, 10)
 	}

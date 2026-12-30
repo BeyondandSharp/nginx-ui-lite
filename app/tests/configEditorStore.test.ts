@@ -1,7 +1,7 @@
 import type { NgxConfig } from '@/api/ngx'
 import type { Site } from '@/api/site'
 import type { Stream } from '@/api/stream'
-import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { afterAll, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { createPinia, defineStore, setActivePinia, storeToRefs } from 'pinia'
 import { computed, nextTick, ref } from 'vue'
 
@@ -11,6 +11,7 @@ Object.assign(globalThis, {
   nextTick,
   ref,
   storeToRefs,
+  $gettext: (text: string) => text,
 })
 
 interface PendingRequest<T> {
@@ -37,22 +38,30 @@ function release<T>(queue: PendingRequest<T>[], name: string, value: T) {
   queue.splice(index, 1)[0].resolve(value)
 }
 
+const updateSite = mock(async (): Promise<Site> => ({} as Site))
+const updateStream = mock(async (): Promise<Stream> => ({} as Stream))
+
 // Only the entity APIs are mocked; mock.module is process wide, so anything the
 // other test files also import has to stay untouched.
 mock.module('../src/api/site', () => ({
   default: {
     getItem: (name: string) => enqueue(pendingSites, name),
+    updateItem: () => updateSite(),
   },
 }))
 mock.module('../src/api/stream', () => ({
   default: {
     getItem: (name: string) => enqueue(pendingStreams, name),
+    updateItem: () => updateStream(),
   },
 }))
 
 const ngxConfigModule = await import('../src/components/NgxConfigEditor/store')
 mock.module('../src/components/NgxConfigEditor', () => ngxConfigModule)
 
+// Methods of the shared API object are replaced per test, for the same reason.
+const { default: ngx } = await import('../src/api/ngx')
+const { default: config } = await import('../src/api/config')
 const { useSiteEditorStore } = await import('../src/views/site/site_edit/components/SiteEditor/store')
 const { useStreamEditorStore } = await import('../src/views/stream/store')
 
@@ -106,16 +115,12 @@ describe('site editor store', () => {
     release(pendingSites, 'a.conf', siteResponse('a.conf', true))
     await first
 
-    store.dnsLinked = true
-    store.linkedDNSName = 'a.example.com'
     expect(store.advanceMode).toBe(true)
     expect(store.configText).toBe('# a.conf')
 
     const second = store.init('b.conf')
     // The switch must take effect synchronously, before the response lands.
     expect(store.advanceMode).toBe(false)
-    expect(store.dnsLinked).toBe(false)
-    expect(store.linkedDNSName).toBe('')
     expect(store.configText).toBe('')
     expect(store.data.name).toBeUndefined()
     expect(store.filepath).toBe('')
@@ -193,5 +198,128 @@ describe('stream editor store', () => {
     expect(store.name).toBe('b.conf')
     expect(store.configText).toBe('# b.conf')
     expect(store.advanceMode).toBe(false)
+  })
+})
+
+const tokenize = spyOn(ngx, 'tokenize_config')
+afterAll(() => {
+  tokenize.mockRestore()
+})
+
+// Basic mode saves the structured form, so a version restored from the history
+// has to reach it and not only the text.
+describe.each([
+  {
+    kind: 'site',
+    useStore: useSiteEditorStore,
+    pending: pendingSites,
+    response: siteResponse,
+  },
+  {
+    kind: 'stream',
+    useStore: useStreamEditorStore,
+    pending: pendingStreams,
+    response: streamResponse,
+  },
+])('restoring a version in the $kind editor', ({ useStore, pending, response }) => {
+  async function open(name: string, advanced = false) {
+    const store = useStore()
+    const opened = store.init(name)
+    await nextTick()
+    release(pending as PendingRequest<Site | Stream>[], name, response(name, advanced))
+    await opened
+    return store
+  }
+
+  beforeEach(() => {
+    tokenize.mockReset()
+  })
+
+  test('basic mode shows and saves the restored version', async () => {
+    const store = await open('a.conf')
+    // The parser is only given the text, so it does not know the name.
+    tokenize.mockResolvedValue({
+      ...tokenized('restored.example'),
+      name: '',
+    })
+
+    await store.restoreContent('# restored')
+
+    expect(tokenize).toHaveBeenCalledWith('# restored')
+    expect(store.ngxConfig.servers[0].directives?.[0].params).toBe('restored.example')
+    expect(store.ngxConfig.name).toBe('a.conf')
+    expect(store.name).toBe('a.conf')
+    expect(store.configText).toBe('# restored')
+  })
+
+  test('advanced mode only needs the text', async () => {
+    const store = await open('a.conf', true)
+    await store.restoreContent('# restored')
+    expect(tokenize).not.toHaveBeenCalled()
+    expect(store.configText).toBe('# restored')
+  })
+
+  test('a version that cannot be parsed leaves the editor alone', async () => {
+    const store = await open('a.conf')
+    tokenize.mockRejectedValue(new Error('unexpected end of file'))
+    await expect(store.restoreContent('server {')).rejects.toThrow('unexpected end of file')
+    expect(store.configText).toBe('# a.conf')
+    expect(store.ngxConfig.servers[0].directives?.[0].params).toBe('a.conf')
+  })
+
+  test('a late answer does not land in the next configuration', async () => {
+    const store = await open('a.conf')
+    const { promise, resolve } = Promise.withResolvers<NgxConfig>()
+    tokenize.mockReturnValue(promise)
+    const restored = store.restoreContent('# restored')
+    await open('b.conf')
+    resolve(tokenized('restored.example'))
+    await restored
+    expect(store.configText).toBe('# b.conf')
+    expect(store.ngxConfig.servers[0].directives?.[0].params).toBe('b.conf')
+  })
+})
+
+describe.each([
+  {
+    kind: 'site',
+    useStore: useSiteEditorStore,
+    pending: pendingSites,
+    response: siteResponse,
+    update: updateSite,
+  },
+  {
+    kind: 'stream',
+    useStore: useStreamEditorStore,
+    pending: pendingStreams,
+    response: streamResponse,
+    update: updateStream,
+  },
+])('a $kind that could not be saved', ({ useStore, pending, response, update }) => {
+  test('is reported to the caller and keeps the changes', async () => {
+    const store = useStore()
+    const opened = store.init('a.conf')
+    await nextTick()
+    release(pending as PendingRequest<Site | Stream>[], 'a.conf', response('a.conf', true))
+    await opened
+    // The file still holds the version from before the changes.
+    const getConfig = spyOn(config, 'getItem').mockResolvedValue({ content: '# a.conf' } as never)
+    const consoleError = spyOn(console, 'error').mockImplementation(() => {})
+    store.configText = '# my changes'
+
+    update.mockRejectedValueOnce(new Error('nginx test failed'))
+    await expect(store.save()).rejects.toThrow('nginx test failed')
+    await new Promise(resolve => setTimeout(resolve))
+    expect(store.configText).toBe('# my changes')
+    expect(store.parseErrorStatus).toBe(true)
+    expect(store.parseErrorMessage).toContain('nginx test failed')
+    expect(store.saving).toBe(false)
+    expect(getConfig).not.toHaveBeenCalled()
+
+    update.mockResolvedValueOnce(response('a.conf', true) as never)
+    await store.save()
+    expect(store.parseErrorStatus).toBe(false)
+    getConfig.mockRestore()
+    consoleError.mockRestore()
   })
 })

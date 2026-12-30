@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"strings"
 
+	internalmcp "github.com/0xJacky/Nginx-UI/internal/mcp"
 	"github.com/0xJacky/Nginx-UI/internal/nginx"
 	"github.com/0xJacky/Nginx-UI/settings"
 	"github.com/gin-gonic/gin"
@@ -36,6 +37,7 @@ type saveSettingsPayload struct {
 	Oidc          settings.OIDC          `json:"oidc"`
 	SiteCheck     settings.SiteCheck     `json:"site_check"`
 	UpstreamCheck settings.UpstreamCheck `json:"upstream_check"`
+	Inspect       settings.Inspect       `json:"inspect"`
 	Plugin        settings.Plugin        `json:"plugin"`
 }
 
@@ -54,7 +56,7 @@ func cloneSettingsSection(section any) gin.H {
 }
 
 func jsonFieldName(field reflect.StructField) string {
-	name := strings.Split(field.Tag.Get("json"), ",")[0]
+	name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
 	if name == "-" {
 		return ""
 	}
@@ -154,6 +156,7 @@ func settingsSectionSources() map[string]any {
 		"oidc":           settings.OIDCSettings,
 		"site_check":     settings.SiteCheckSettings,
 		"upstream_check": settings.UpstreamCheckSettings,
+		"inspect":        settings.InspectSettings,
 		"plugin":         settings.PluginSettings,
 	}
 }
@@ -226,7 +229,8 @@ var settingsResponseBuilders = map[string]func() any{
 	"upstream_check": func() any {
 		return settings.UpstreamCheckSettings
 	},
-	"plugin": func() any { return buildPluginSettingsResponse() },
+	"plugin":  func() any { return buildPluginSettingsResponse() },
+	"inspect": func() any { return settings.InspectSettings },
 }
 
 func buildSettingsResponse() gin.H {
@@ -304,7 +308,19 @@ func GetServerName(c *gin.Context) {
 }
 
 func GetSettings(c *gin.Context) {
-	c.JSON(http.StatusOK, buildSettingsResponse())
+	response := buildSettingsResponse()
+	if !internalmcp.IsReadOnlyServiceTokenRequest(c) {
+		c.JSON(http.StatusOK, response)
+		return
+	}
+	// A URL can hold credentials without being tagged as sensitive. Everybody
+	// who may save the settings gets it in full, or saving would replace it.
+	redacted, err := internalmcp.RedactedJSON(response, internalmcp.RedactSettings)
+	if err != nil {
+		cosy.ErrHandler(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, redacted)
 }
 
 // SaveSettings saves every writable section at once. The preference page saves
@@ -332,6 +348,7 @@ func SaveSettings(c *gin.Context) {
 		Oidc:          prefillSettingsPayload(settings.OIDCSettings),
 		SiteCheck:     prefillSettingsPayload(settings.SiteCheckSettings),
 		UpstreamCheck: prefillSettingsPayload(settings.UpstreamCheckSettings),
+		Inspect:       prefillSettingsPayload(settings.InspectSettings),
 		Plugin:        prefillSettingsPayload(settings.PluginSettings),
 	}
 
@@ -355,6 +372,7 @@ func SaveSettings(c *gin.Context) {
 		oidcSection.bind(&json.Oidc),
 		siteCheckSection.bind(&json.SiteCheck),
 		upstreamCheckSection.bind(&json.UpstreamCheck),
+		inspectSection.bind(&json.Inspect),
 		pluginSection.bind(&json.Plugin),
 	}
 

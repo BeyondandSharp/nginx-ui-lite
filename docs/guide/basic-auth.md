@@ -12,11 +12,14 @@ server or a location in the site editor. Password files are listed under
 ## Create a Password File
 
 1. Open **Password Files** and click **Create Password File**.
-2. Enter a name. The identifier is derived from it and names the file, for
+2. Enter a **Name**. The **Identifier** is derived from it and names the file, for
    example `nginx-ui/auth/staff.htpasswd` in the Nginx configuration
    directory. It cannot be changed later, so renaming the file never breaks a
    site.
-3. Add the users.
+3. Choose the **Password Hash**. Keep **Automatic** unless the site is also
+   deployed to [nodes with another system](#password-hashes).
+4. Click **Create**.
+5. For each user, enter a **Username** and a **Password** and click **Add User**.
 
 Nginx reads the file on every request. Adding a user, changing a password or
 deleting a user applies at once, without a reload. A file without users lets
@@ -24,6 +27,9 @@ nobody in.
 
 A username has up to 64 letters, digits and the characters `. _ @ + -`, and
 starts with a letter or digit. A password has up to 128 bytes.
+
+If the page marks a file as **Missing**, it was removed from the disk and Nginx
+denies every visitor of the sites that use it. Adding a user creates it again.
 
 ## Delete a Password File
 
@@ -61,7 +67,7 @@ renewed.
 - The browser sends the password with every request, so use it over HTTPS only.
 - Nginx does not ask for a password where a `return` or `rewrite` directive
   answers the request, because these run before the check.
-- A site that also uses an [access list](https://nginx.org/en/docs/http/ngx_http_access_module.html)
+- A site that also uses an [access list](./access-lists)
   requires both by default. See the `satisfy` directive of Nginx to require only
   one of them.
 :::
@@ -121,6 +127,8 @@ old passwords may still work there**. Nginx UI tries again after 30 seconds and
 then at growing intervals for about 80 minutes, and starts over when the node
 comes back online. A disabled node is updated after it is enabled again, without
 a notification before that. Another notification tells you when the node is up to date.
+A notification that cannot be stored because the database of Nginx UI is locked
+follows once the database is free again. Nginx UI gives up after about an hour.
 
 The retries end when Nginx UI is restarted. Synchronize the site to the node, or
 change a user of the file, to send it again.
@@ -143,3 +151,11 @@ a node that has missed an earlier change of the file.
 | `DELETE` | `/api/basic_auth_files/:id/users/:username` | |
 
 `hash_format` is `auto`, `sha512` or `apr1`.
+
+Changes need an access token with the `api:write` scope.
+
+## Related
+
+- [Choose a protection](./protect-sites)
+- [Access lists](./access-lists)
+- [Nodes and namespaces](./nodes-and-namespaces)

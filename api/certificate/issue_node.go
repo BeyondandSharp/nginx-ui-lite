@@ -54,6 +54,8 @@ func IssueCertForNode(c *gin.Context) {
 	defer log.Close()
 
 	issued, err := issueForNode(c.Request.Context(), nodeID, name, payload, log)
+	// The outcome is the last message, after the whole log.
+	log.Close()
 	if err != nil {
 		var hint = issueFailureHint(c.Request.Context(), payload, err)
 		if issued == nil {

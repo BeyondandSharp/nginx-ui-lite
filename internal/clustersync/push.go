@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/0xJacky/Nginx-UI/internal/nodeauth"
 	"github.com/0xJacky/Nginx-UI/model"
 	"github.com/google/uuid"
 	"github.com/uozi-tech/cosy/logger"
@@ -147,10 +148,7 @@ func batchOutcome(body []byte) outcome {
 		return outcome{}
 	}
 
-	count := response.Skipped
-	if len(response.SkippedPaths) > count {
-		count = len(response.SkippedPaths)
-	}
+	count := max(len(response.SkippedPaths), response.Skipped)
 
 	return outcome{skippedExisting: count, skippedPaths: response.SkippedPaths}
 }
@@ -203,11 +201,15 @@ func siteItem(name, content, namespace, postAction string, enabled, overwrite bo
 				PostAction: postAction,
 				Namespace:  namespace,
 			}
-			if err := node.post(ctx, "/api/sites/"+name, payload); err != nil {
+			path, err := nodeauth.ResourcePath("sites", name, "")
+			if err != nil {
+				return err
+			}
+			if err := node.post(ctx, path, payload); err != nil {
 				return err
 			}
 
-			return applyEnabledState(ctx, node, "/api/sites/"+name, enabled)
+			return applyEnabledState(ctx, node, path, enabled)
 		},
 	}
 }
@@ -224,11 +226,15 @@ func streamItem(name, content, namespace, postAction string, enabled, overwrite 
 				PostAction: postAction,
 				Namespace:  namespace,
 			}
-			if err := node.post(ctx, "/api/streams/"+name, payload); err != nil {
+			path, err := nodeauth.ResourcePath("streams", name, "")
+			if err != nil {
+				return err
+			}
+			if err := node.post(ctx, path, payload); err != nil {
 				return err
 			}
 
-			return applyEnabledState(ctx, node, "/api/streams/"+name, enabled)
+			return applyEnabledState(ctx, node, path, enabled)
 		},
 	}
 }

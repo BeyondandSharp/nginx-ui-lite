@@ -48,8 +48,6 @@ const {
   certInfoMap,
   advanceMode,
   curSupportSSL,
-  dnsLinked,
-  linkedDNSName,
   ngxConfig,
   forceManaged,
   isManagedLocked,
@@ -93,10 +91,6 @@ function onHTTPSEnabled() {
   // The backend rewrote the site file; reload config and certificate info.
   editorStore.init(name.value)
 }
-
-// Provide DNS link status to child components
-provide('dnsLinked', dnsLinked)
-provide('linkedDNSName', linkedDNSName)
 
 // Lets the Upstream section turn one of this site's upstream blocks into a
 // shared group; that rewrites the site file, so the editor saves or drops its
@@ -149,6 +143,16 @@ onBeforeUnmount(() => {
 watch(name, value => {
   editorStore.init(value)
 }, { immediate: true })
+
+async function restoreVersion(content?: string) {
+  try {
+    await editorStore.restoreContent(content ?? '')
+  }
+  catch {
+    // The request already reported why the version cannot be shown in basic
+    // mode; the editor keeps its content.
+  }
+}
 
 async function save() {
   try {
@@ -351,8 +355,9 @@ async function save() {
 
     <ConfigHistory
       v-model:visible="showHistory"
-      v-model:current-content="configText"
+      :current-content="configText"
       :filepath="filepath"
+      @update:current-content="restoreVersion"
     />
 
     <QuickSetupModal

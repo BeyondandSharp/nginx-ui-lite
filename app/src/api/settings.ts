@@ -55,6 +55,8 @@ export interface CertSettings {
   email: string
   ca_dir: string
   renewal_interval: number
+  /** Also renews a certificate this many days after it was issued, 0 is off. */
+  renew_after_issuance_days: number
   http_challenge_port: string
 }
 
@@ -68,6 +70,25 @@ export interface LogrotateSettings {
   enabled: boolean
   cmd: string
   interval: number
+}
+
+export interface InspectSettings {
+  enabled: boolean
+  /** Protected: set in app.ini only. */
+  listen_address: string
+  /** Protected: set in app.ini only. */
+  database_path: string
+  retention_hours: number
+  finding_retention_days: number
+  max_database_mb: number
+  max_events_per_second: number
+  capture_headers: string[]
+  capture_request_body: boolean
+  max_body_bytes: number
+  country_lookup: boolean
+  mode: 'observe' | 'enforce'
+  auto_block_score: number
+  auto_block_minutes: number
 }
 
 export interface SiteCheckSettings {
@@ -266,6 +287,8 @@ export interface Settings {
   site_check: SiteCheckSettings
   upstream_check: UpstreamCheckSettings
   /** Optional so a payload without it keeps the stored values. */
+  inspect?: InspectSettings
+  /** Optional so a payload without it keeps the stored values. */
   plugin?: PluginSettings
 }
 
@@ -283,6 +306,7 @@ export const SAVABLE_SETTINGS_SECTIONS = [
   'oidc',
   'site_check',
   'upstream_check',
+  'inspect',
   'plugin',
 ] as const satisfies readonly (keyof Settings)[]
 

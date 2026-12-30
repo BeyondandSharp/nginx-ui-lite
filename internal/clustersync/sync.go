@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/0xJacky/Nginx-UI/internal/nginx"
+	"github.com/0xJacky/Nginx-UI/internal/nodeauth"
 	"github.com/0xJacky/Nginx-UI/model"
 	"github.com/0xJacky/Nginx-UI/query"
 	"github.com/samber/lo"
@@ -62,17 +63,6 @@ func nonNilSkipped(skipped []SkippedFile) []SkippedFile {
 	}
 
 	return skipped
-}
-
-// SyncNodes replicates the selected kinds of local content to the given nodes.
-// A full scope is the one-click "bring this new node up to date" action.
-func SyncNodes(ctx context.Context, nodeIDs []uint64, scope Scope) (*Summary, error) {
-	nodes, items, err := prepareNodes(nodeIDs, scope)
-	if err != nil {
-		return nil, err
-	}
-
-	return run(ctx, nodes, items), nil
 }
 
 func prepareNodes(nodeIDs []uint64, scope Scope) ([]nodeRef, []item, error) {
@@ -226,11 +216,15 @@ func collectSiteItems(namespace *model.Namespace, overwrite bool) ([]item, []Con
 		}
 
 		name := filepath.Base(siteModel.Path)
-		files = append(files, ConfigFile{
-			BaseDir: "sites-available",
-			Name:    name,
-			Content: string(content),
-		})
+		// The node would write such a file under another name. Its item below
+		// reports why it is not synced.
+		if nodeauth.CheckResourceName(name) == nil {
+			files = append(files, ConfigFile{
+				BaseDir: "sites-available",
+				Name:    name,
+				Content: string(content),
+			})
+		}
 		items = append(items, siteItem(
 			name,
 			string(content),
@@ -266,11 +260,15 @@ func collectStreamItems(namespace *model.Namespace, overwrite bool) ([]item, []C
 		}
 
 		name := filepath.Base(streamModel.Path)
-		files = append(files, ConfigFile{
-			BaseDir: "streams-available",
-			Name:    name,
-			Content: string(content),
-		})
+		// The node would write such a file under another name. Its item below
+		// reports why it is not synced.
+		if nodeauth.CheckResourceName(name) == nil {
+			files = append(files, ConfigFile{
+				BaseDir: "streams-available",
+				Name:    name,
+				Content: string(content),
+			})
+		}
 		items = append(items, streamItem(
 			name,
 			string(content),

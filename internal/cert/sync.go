@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -35,7 +36,8 @@ type SyncCertificatePayload struct {
 
 // SyncToRemoteServer pushes the certificate files to the nodes configured on
 // the certificate and to the sync nodes of every site and stream that loads
-// it, so a renewal reaches each node that serves the certificate.
+// it, so a renewal reaches each node that serves the certificate. Disabled
+// nodes are skipped and stay sync targets.
 func SyncToRemoteServer(c *model.Cert) (err error) {
 	if c.SSLCertificatePath == "" || c.SSLCertificateKeyPath == "" {
 		return
@@ -68,12 +70,23 @@ func SyncToRemoteServer(c *model.Cert) (err error) {
 	}
 
 	q := query.Node
-	nodes, _ := q.Where(q.ID.In(nodeIDs...)).Find()
+	nodes, err := q.Where(q.ID.In(nodeIDs...), q.Enabled.Is(true)).Find()
+	if err != nil {
+		return
+	}
+	if len(nodes) < len(nodeIDs) {
+		logger.Infof("Skipping disabled or removed nodes in a certificate sync: certificate=%q sync_nodes=%v enabled=%d",
+			c.Name, nodeIDs, len(nodes))
+	}
 	for _, node := range nodes {
 		go func() {
 			err := deployToNodeWithOwnPaths(node, c, payload)
-			if err != nil {
-				logger.Error(err)
+			if err == nil {
+				return
+			}
+			logger.Error(err)
+			if _, ok := errors.AsType[*nodeAnswerError](err); !ok {
+				notification.Error("Sync Certificate Error", err.Error(), nil)
 			}
 		}()
 	}
@@ -144,6 +157,16 @@ type SyncNotificationPayload struct {
 	Response   string `json:"response"`
 }
 
+// nodeAnswerError is an answer of a node other than 200. deployWithReply has
+// already raised the notification for it.
+type nodeAnswerError struct {
+	node, status string
+}
+
+func (e *nodeAnswerError) Error() string {
+	return fmt.Sprintf("node %s answered %s", e.node, e.status)
+}
+
 func deploy(node *model.Node, c *model.Cert, payloadBytes []byte) error {
 	_, err := deployWithReply(node, c, payloadBytes)
 	return err
@@ -185,7 +208,7 @@ func deployWithReply(node *model.Node, c *model.Cert, payloadBytes []byte) (resp
 	if resp.StatusCode != http.StatusOK {
 		notification.Error("Sync Certificate Error",
 			"Sync Certificate %{cert_name} to %{node_name} failed", notificationPayload)
-		return respBody, fmt.Errorf("node %s answered %s", node.Name, resp.Status)
+		return respBody, &nodeAnswerError{node: node.Name, status: resp.Status}
 	}
 
 	notification.Success("Sync Certificate Success",

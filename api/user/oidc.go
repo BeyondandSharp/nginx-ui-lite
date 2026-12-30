@@ -2,14 +2,15 @@ package user
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/hex"
 	"errors"
+	"maps"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/0xJacky/Nginx-UI/internal/middleware"
+	"github.com/0xJacky/Nginx-UI/internal/sso"
 	"github.com/0xJacky/Nginx-UI/internal/transport"
 	"github.com/0xJacky/Nginx-UI/internal/user"
 	"github.com/0xJacky/Nginx-UI/settings"
@@ -26,8 +27,8 @@ import (
 // IdPs (e.g. Microsoft Entra ID, ~1300 chars) exceed any fixed bound. Capping
 // the code here made ShouldBind fail on long codes, which then fell back to the
 // (empty) query params and surfaced as a misleading "Missing code or state".
-// State is still verified against the oidc_state cookie below, so no length
-// limit is needed for safety.
+// State and code are still verified against the oidc_state cookie below, so no
+// length limit is needed for safety.
 type OIDCLoginUser struct {
 	Code  string `form:"code" json:"code" uri:"code"`
 	State string `form:"state" json:"state" uri:"state"`
@@ -55,9 +56,7 @@ func respondOIDCError(c *gin.Context, redirectUri string, status int, message st
 	}
 
 	payload := gin.H{"message": message}
-	for key, value := range extra {
-		payload[key] = value
-	}
+	maps.Copy(payload, extra)
 
 	c.JSON(status, payload)
 }
@@ -85,13 +84,14 @@ func OIDCCallback(c *gin.Context) {
 		return
 	}
 
-	state, err := c.Cookie(middleware.OIDCStateCookieName)
+	secret, err := c.Cookie(middleware.OIDCStateCookieName)
 	if err != nil {
 		respondOIDCError(c, redirectUri, http.StatusBadRequest, "State cookie not found", nil)
 		return
 	}
 
-	if state != loginUser.State {
+	login := sso.ResumeLogin(sso.OIDCStatePrefix, secret)
+	if !login.StateMatches(loginUser.State) {
 		respondOIDCError(c, redirectUri, http.StatusForbidden, "State mismatch", nil)
 		return
 	}
@@ -133,7 +133,12 @@ func OIDCCallback(c *gin.Context) {
 		Scopes:       scopes,
 	}
 
-	oauth2Token, err := oauth2Config.Exchange(ctx, loginUser.Code)
+	var exchangeOptions []oauth2.AuthCodeOption
+	if oidcSupportsPKCE(provider) {
+		exchangeOptions = append(exchangeOptions, oauth2.VerifierOption(login.CodeVerifier()))
+	}
+
+	oauth2Token, err := oauth2Config.Exchange(ctx, loginUser.Code, exchangeOptions...)
 	if err != nil {
 		respondOIDCCosyError(c, redirectUri, err)
 		return
@@ -152,7 +157,15 @@ func OIDCCallback(c *gin.Context) {
 		return
 	}
 
-	var claims map[string]interface{}
+	// OpenID Connect obliges every provider to return the nonce, so this also
+	// covers providers without PKCE, and those that take a verifier for a code
+	// that was requested without a challenge.
+	if !login.NonceMatches(idToken.Nonce) {
+		respondOIDCError(c, redirectUri, http.StatusForbidden, ssoNonceError(idToken.Nonce), nil)
+		return
+	}
+
+	var claims map[string]any
 
 	if err := idToken.Claims(&claims); err != nil {
 		respondOIDCCosyError(c, redirectUri, err)
@@ -331,6 +344,23 @@ func buildOIDCFrontendLoginErrorRedirect(redirectUri string, message string) str
 	return parsed.String()
 }
 
+// oidcSupportsPKCE reports whether the provider announces PKCE with S256. Others
+// get no challenge, as some refuse parameters they do not know.
+func oidcSupportsPKCE(provider *oidc.Provider) bool {
+	var metadata struct {
+		CodeChallengeMethods []string `json:"code_challenge_methods_supported"`
+	}
+	return provider.Claims(&metadata) == nil && slices.Contains(metadata.CodeChallengeMethods, "S256")
+}
+
+// ssoNonceError tells the user why the nonce of a token was refused.
+func ssoNonceError(nonce string) string {
+	if nonce == "" {
+		return "The identity provider returned no nonce, please sign in again"
+	}
+	return "This login was started in another browser, please sign in again"
+}
+
 func GetOIDCUri(c *gin.Context) {
 	endpoint := settings.OIDCSettings.Endpoint
 	clientId := settings.OIDCSettings.ClientId
@@ -369,18 +399,15 @@ func GetOIDCUri(c *gin.Context) {
 		Scopes:      scopeList,
 	}
 
-	b := make([]byte, 16)
-	_, err = rand.Read(b)
-	if err != nil {
-		cosy.ErrHandler(c, err)
-		return
+	login := sso.NewLogin(sso.OIDCStatePrefix)
+	options := []oauth2.AuthCodeOption{oidc.Nonce(login.Nonce())}
+	if oidcSupportsPKCE(provider) {
+		options = append(options, oauth2.S256ChallengeOption(login.CodeVerifier()))
 	}
 
-	state := "nginx-ui-oidc_" + hex.EncodeToString(b)
-
-	c.SetCookie(middleware.OIDCStateCookieName, state, 300, "/", "", cSettings.ServerSettings.EnableHTTPS, true)
+	c.SetCookie(middleware.OIDCStateCookieName, login.Secret(), 300, "/", "", cSettings.ServerSettings.EnableHTTPS, true)
 
 	c.JSON(http.StatusOK, gin.H{
-		"uri": oauth2Config.AuthCodeURL(state),
+		"uri": oauth2Config.AuthCodeURL(login.State(), options...),
 	})
 }

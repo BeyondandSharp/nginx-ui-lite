@@ -6,6 +6,8 @@
 
 典型用途：控制平面通过隧道（例如绑定在 `127.0.0.1` 上的 frp 远程端口）把服务接入本机，并在 443 端口上以公网主机名对外提供。
 
+<Diagram name="ingress" />
+
 ## 认证
 
 所有端点都位于 `/api` 之下，并接受常规凭据：
@@ -100,11 +102,12 @@
 |---|---|
 | `name` | 1–40 个字符，`[a-z0-9-]`，以字母或数字开头和结尾；在所有 owner 之间唯一 |
 | `owner` | 1–64 个字符，`[A-Za-z0-9._-]` |
-| `hosts` | 至少一个；DNS 名称（允许 IDN，按原样存储并渲染为 punycode）；`*.` 通配符仅在 `tls.mode` 为 `cert` 或 `none`，或使用 `dns01` 质询时允许；一个主机只能属于一个 Ingress |
+| `hosts` | 至少一个；DNS 名称（允许 IDN，按原样存储并渲染为 punycode），至少两级，不能是 IP 地址；`*.` 通配符仅在 `tls.mode` 为 `cert` 或 `none`，或使用 `dns01` 质询时允许；一个主机只能属于一个 Ingress |
 | `backends[].name` | 1–16 个字符，`[a-z0-9-]`；在 Ingress 内唯一 |
 | `backends[].lb` | `round_robin`（默认）、`least_conn`、`ip_hash` |
-| `backends[].servers[].address` | `host:port`，其中 IP 主机必须位于 `[ingress] AllowedBackends` 范围内（默认 `127.0.0.1/32`、`::1/128`），端口不限；每个 backend 至少一个 server |
-| `routes[].path_prefix` | 以 `/` 开头，不含空格、`;`、`{`、`}`、引号、控制字符或 `#`；在 Ingress 内唯一；最长前缀优先 |
+| `backends[].keepalive` | 每个 nginx worker 与该 backend 保持的空闲连接数，最多 10000；`0`（默认）沿用 nginx 的默认值。websocket 路由的普通请求也会复用这些连接 |
+| `backends[].servers[].address` | `host:port`，其中 IP 主机必须位于 [`AllowedBackends`](./config-ingress#allowedbackends) 范围内（默认 `127.0.0.1/32`、`::1/128`），端口不限；每个 backend 至少一个 server |
+| `routes[].path_prefix` | 以 `/` 开头，不含空格、`;`、`{`、`}`、引号、反斜杠、控制字符或 `#`；不能位于 `/.well-known/acme-challenge` 之下；在 Ingress 内唯一；最长前缀优先 |
 | `routes[].backend` | 必须是该 Ingress 中某个 backend 的名称 |
 | timeouts | nginx 时间值（`60s`、`5m`） |
 | sizes | nginx 大小值（`0`、`512k`、`64m`、`1g`） |
@@ -113,7 +116,9 @@
 | `tls.challenge` | `http01`（默认）或 `dns01`（需要 `dns_credential_id`） |
 | `tls.key_type` | 与证书签发相同（`2048`、`3072`、`4096`、`P256`、`P384`）；默认 `2048` |
 | `policy.rate_limit` | 按客户端地址限流；`rps` 1–10000，`burst` 0–100000 |
-| `policy.extra_headers` | 请求头名称 `[A-Za-z0-9-]`，值不含 `;`、`{`、`}`、引号、控制字符 |
+| `policy.extra_headers` | 发送给 backend 的请求头：名称 `[A-Za-z0-9-]`，值不含 `;`、`{`、`}`、引号、反斜杠、控制字符。`Host`、`X-Real-IP`、`X-Forwarded-For`、`X-Forwarded-Proto`、`Upgrade` 和 `Connection` 由 Ingress 自行设置，不允许指定 |
+
+`ip_hash` 不能与 `backup` server 同时使用。一个 Ingress 最多包含 100 个主机、32 个 backend（每个最多 64 个 server）、100 条路由和 32 个额外请求头，每个 `allow_cidrs` 最多 256 项。
 
 ## 生成的文件
 
@@ -138,9 +143,9 @@
 # Managed by Nginx UI ingress tm-prod-insure-ocr
 # Generated from the ingress spec; manual changes are overwritten.
 # Upstreams: ig-tm-prod-insure-ocr-app
-map $http_upgrade $ig_tm_prod_insure_ocr_connection {   # any websocket route
+map $http_upgrade $<zone>_keepalive {   # websocket routes to a backend with keepalive
     default upgrade;
-    '' close;
+    '' '';
 }
 limit_req_zone $binary_remote_addr zone=ig_tm_prod_insure_ocr:10m rate=20r/s;   # policy.rate_limit
 server {
@@ -169,12 +174,14 @@ server {                                                    # only when the cert
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header Upgrade $http_upgrade;             # websocket
-        proxy_set_header Connection $ig_tm_prod_insure_ocr_connection;   # websocket; "" otherwise
+        proxy_set_header Connection $<zone>_keepalive;   # websocket; "" otherwise
         proxy_read_timeout 300s;
         proxy_send_timeout 300s;
     }
 }
 ```
+
+指向未设置 `keepalive` 的 backend 的 websocket 路由使用另一个 map `$<zone>_connection`，它对普通请求发送 `close`。
 
 ## 端点
 
@@ -241,14 +248,14 @@ Condition 的 reason：
 - `cert`：直接使用证书 `cert_id`；它必须覆盖所有主机。
 - `none`：仅 HTTP。
 
-无论间隔如何设置，第一次调和都会在 Nginx UI 启动一分钟后运行，之后每隔 `[ingress] ReconcileIntervalMinutes`（默认 5）分钟运行一次。
+无论间隔如何设置，第一次调和都会在 Nginx UI 启动一分钟后运行，之后每隔 [`ReconcileIntervalMinutes`](./config-ingress#reconcileintervalminutes)（默认 5）分钟运行一次。
 它会重写内容与 spec 不再一致的生成文件，刷新 `cert_not_after` 和 server 健康状态，并恢复证书签发。
 应用成功后也会立即刷新所应用 Ingress 的健康状态，因此新的 server 无需等待下一次调和。
 
 ## 在界面中查看 Ingress
 
 侧边菜单中的 **Ingress** 会列出所有 Ingress，包括所有者、主机、阶段、证书到期时间、后端健康状况（健康 server 数量与总数，以及用 `down` 摘除的数量；在检查器得到结果之前显示为灰色，未检查的 server 不会被算作不健康），以及已应用版本与最新版本的对比（`gen 2/3` 表示版本 3 仍在等待应用）。
-可以按所有者筛选，或按名称、主机、外部 ID 搜索。页面打开期间，列表每隔几秒自动刷新。
+可以按所有者筛选，或按名称、主机、外部 ID 搜索。页面打开期间，列表每 10 秒自动刷新。
 
 详情抽屉以可读形式展示 spec（主机、带有各 server 健康状况的 backend（未检查时显示 **无数据**）、路由、TLS 和 policy）、各 condition 及其 reason 和 message（应用失败时包含 `nginx -t` 的输出），以及生成的网站配置。可执行两个操作：
 
@@ -259,7 +266,7 @@ Condition 的 reason：
 
 生成的网站在网站列表中带有 **Ingress** 标签，并在网站编辑器中显示指回该 Ingress 的警告。此类网站的保存、重命名、启用、禁用、置于维护模式和删除操作均被锁定。在编辑器中打开 **仍然编辑**（或勾选网站列表批量工具栏中的复选框），即可携带强制标志发送修改；下一次调和仍会覆盖该修改。
 
-## 设置
+## 设置 {#settings}
 
 ```ini
 [ingress]
@@ -268,11 +275,10 @@ AllowedBackends = ::1/128
 ReconcileIntervalMinutes = 5
 ```
 
-`AllowedBackends` 列出 backend server 可以指向的 CIDR 或地址，这些地址上的任意端口都允许。
-它是受保护的设置：只能在 `app.ini` 或环境变量（`NGINX_UI_INGRESS_ALLOWED_BACKENDS`）中修改，不能通过 API 修改。
-不写这个键或写成空的 `AllowedBackends =` 时使用默认值。
+`AllowedBackends` 限制 backend server 可以指向的地址，`ReconcileIntervalMinutes` 决定每隔多久重写发生漂移的文件。
+详见 [Ingress 设置](./config-ingress)。
 
-## 错误
+## 错误 {#errors}
 
 错误使用常规响应体 `{ "scope": "ingress", "code": 40901, "message": "…", "params": [...] }`。
 与大多数 Nginx UI 端点不同，Ingress 端点返回的 HTTP 状态码由错误码的前三位数字决定，因此控制器仅凭状态码即可判断。如需针对具体错误处理，请匹配 `scope` 和 `code`。
@@ -286,7 +292,7 @@ Scope `ingress`：
 | 40002 | 400 | owner 无效 |
 | 40003 | 400 | host 无效 |
 | 40004 | 400 | backend 无效 |
-| 40005 | 400 | backend server 超出允许的地址或端口范围 |
+| 40005 | 400 | backend server 不在[允许的地址](./config-ingress#allowedbackends)范围内 |
 | 40006 | 400 | route 无效 |
 | 40007 | 400 | tls 无效 |
 | 40008 | 400 | policy 无效 |

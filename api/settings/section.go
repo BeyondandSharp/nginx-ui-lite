@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"context"
 	"net/http"
 	"reflect"
 	"slices"
@@ -8,6 +9,7 @@ import (
 	"code.pfad.fr/risefront"
 	"github.com/0xJacky/Nginx-UI/internal/cert"
 	"github.com/0xJacky/Nginx-UI/internal/cron"
+	"github.com/0xJacky/Nginx-UI/internal/inspect"
 	internalmcp "github.com/0xJacky/Nginx-UI/internal/mcp"
 	"github.com/0xJacky/Nginx-UI/internal/middleware"
 	"github.com/0xJacky/Nginx-UI/internal/nginx"
@@ -127,8 +129,7 @@ func prefillSettingsPayload[T any](current *T) T {
 // cloneReferenceFields replaces the slices and maps reachable through the
 // exported fields of a struct with copies.
 func cloneReferenceFields(value reflect.Value) {
-	for i := 0; i < value.NumField(); i++ {
-		field := value.Field(i)
+	for _, field := range value.Fields() {
 		if !field.CanSet() {
 			continue
 		}
@@ -458,6 +459,37 @@ var upstreamCheckSection = settingsSection[settings.UpstreamCheck]{
 	},
 }
 
+var inspectSection = settingsSection[settings.Inspect]{
+	name:   "inspect",
+	target: func() *settings.Inspect { return settings.InspectSettings },
+	afterSave: func(previous, current settings.Inspect) {
+		if reflect.DeepEqual(previous, current) {
+			return
+		}
+		go func() {
+			ctx := context.Background()
+			// Sites stop sending before the receiver stops, and start
+			// again only once it listens.
+			if previous.Enabled && !current.Enabled {
+				inspect.EnabledChanged(ctx, false)
+			}
+			inspect.Restart()
+			if !previous.Enabled && current.Enabled {
+				inspect.EnabledChanged(ctx, true)
+			}
+			// The captured headers and body are part of the log format
+			// nginx writes, so a change of them reaches nginx only when
+			// the format is written again.
+			if !slices.Equal(previous.CaptureHeaders, current.CaptureHeaders) ||
+				previous.CaptureRequestBody != current.CaptureRequestBody {
+				if err := inspect.RefreshFormats(); err != nil {
+					logger.Errorf("Failed to write the inspection log formats: %v", err)
+				}
+			}
+		}()
+	},
+}
+
 var pluginSection = settingsSection[settings.Plugin]{
 	name:         "plugin",
 	target:       func() *settings.Plugin { return settings.PluginSettings },
@@ -508,6 +540,7 @@ func sectionHandlers() map[string]gin.HandlerFunc {
 		oidcSection.name:          oidcSection.handler(),
 		siteCheckSection.name:     siteCheckSection.handler(),
 		upstreamCheckSection.name: upstreamCheckSection.handler(),
+		inspectSection.name:       inspectSection.handler(),
 		pluginSection.name:        pluginSection.handler(),
 	}
 }

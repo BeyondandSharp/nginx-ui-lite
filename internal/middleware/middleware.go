@@ -5,7 +5,6 @@ import (
 	"encoding/base64"
 	"fmt"
 	"net/http"
-	"path"
 	"strings"
 	"time"
 
@@ -64,11 +63,26 @@ func AuthorizationToken(authorization string) string {
 // forward a request to another node. Some legacy APIs use GET for state changes,
 // and interactive account or credential operations must never be delegated to
 // a service token through the cluster proxy.
+//
+// A route registered later that acts on something belongs here as well. The
+// test of the registered GET routes in the router package asks for a decision
+// about every one that carries a guard.
 var serviceTokenWriteGETPaths = map[string]struct{}{
-	"/api/backup":            {},
-	"/api/certs/:id/revoke":  {},
-	"/api/domain/:name/cert": {},
-	"/api/geolite/download":  {},
+	"/api/backup":                      {},
+	"/api/certs/:id/revoke":            {},
+	"/api/domain/:name/cert":           {},
+	"/api/geolite/download":            {},
+	"/api/nodes/:id/domain/:name/cert": {},
+	"/api/sites/:name/https":           {},
+	// Creates the conversation of a file that has none.
+	"/api/llm_messages": {},
+	// Change nothing, but return requests as they came in, like older log
+	// lines.
+	"/api/inspect/events":     {},
+	"/api/inspect/export":     {},
+	"/api/inspect/events/:id": {},
+	"/api/inspect/findings":   {},
+	"/api/inspect/live":       {},
 	// Changes nothing, but returns older log lines. The other routes that do
 	// are POST requests and need the same scope.
 	"/api/nginx_log/entries": {},
@@ -387,35 +401,5 @@ func AuthRequiredWS() gin.HandlerFunc {
 		}
 		c.Writer = &mfaResponseWriter{ResponseWriter: c.Writer, user: u}
 		c.Next()
-	}
-}
-
-type ServerFileSystemType struct {
-	http.FileSystem
-}
-
-func (f ServerFileSystemType) Exists(prefix string, _path string) bool {
-	file, err := f.Open(path.Join(prefix, _path))
-	if file != nil {
-		defer func(file http.File) {
-			err = file.Close()
-			if err != nil {
-				logger.Error("file not found", err)
-			}
-		}(file)
-	}
-	return err == nil
-}
-
-// CacheJs is a middleware that send header to client to cache js file
-func CacheJs() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		if strings.Contains(c.Request.URL.String(), "js") {
-			c.Header("Cache-Control", "max-age: 1296000")
-			if c.Request.Header.Get("If-Modified-Since") == settings.LastModified {
-				c.AbortWithStatus(http.StatusNotModified)
-			}
-			c.Header("Last-Modified", settings.LastModified)
-		}
 	}
 }

@@ -2,6 +2,7 @@ package site
 
 import (
 	"errors"
+	"maps"
 	"net"
 	"path/filepath"
 	"regexp"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/0xJacky/Nginx-UI/internal/cache"
 	"github.com/0xJacky/Nginx-UI/internal/nginx"
+	"github.com/0xJacky/Nginx-UI/internal/nginx/textedit"
 	"github.com/0xJacky/Nginx-UI/internal/nginx_log/utils"
 	"github.com/0xJacky/Nginx-UI/internal/upstream"
 	"github.com/uozi-tech/cosy/logger"
@@ -52,9 +54,7 @@ func GetAllIndexedSites() map[string]*Index {
 	defer siteIndexMutex.RUnlock()
 
 	result := make(map[string]*Index, len(IndexedSites))
-	for k, v := range IndexedSites {
-		result[k] = v
-	}
+	maps.Copy(result, IndexedSites)
 	return result
 }
 
@@ -110,9 +110,14 @@ func buildIndex(configPath string, content []byte, readInclude includeReader) *I
 	includeRegex := regexp.MustCompile(`(?m)^[ \t]*include\s+([^;#]+);`)
 	returnRegex := regexp.MustCompile(`(?m)^[ \t]*return\s+30[1-8]\s+https://[^\s;#]+`)
 
-	// Find server blocks
+	// The redirect to HTTPS is only looked for up to the end of the first nested block
 	serverBlockRegex := regexp.MustCompile(`(?ms)server\s*\{[^\{]*((.*?\{.*?\})*?[^\}]*)\}`)
-	serverBlocks := serverBlockRegex.FindAllSubmatch(content, -1)
+
+	// Find server blocks
+	statements, err := textedit.Parse(string(content))
+	if err != nil {
+		logger.Debugf("Failed to parse config %s during site scan: %v", configPath, err)
+	}
 
 	siteIndex := Index{
 		Path:         configPath,
@@ -131,8 +136,16 @@ func buildIndex(configPath string, content []byte, readInclude includeReader) *I
 	}
 	hostMap := make(map[string]hostInfo)
 
-	for _, block := range serverBlocks {
-		serverBlockContent := block[0]
+	for _, server := range textedit.ServerBlocks(statements) {
+		// Read the directives of the server itself, one per line, wherever they are
+		// in the block: Certbot writes its listen directives below the locations.
+		var serverBlockContent []byte
+		for _, st := range server.Children {
+			if !st.HasBody() {
+				serverBlockContent = append(serverBlockContent, content[st.Start:st.End]...)
+				serverBlockContent = append(serverBlockContent, '\n')
+			}
+		}
 
 		// Extract server_name values
 		serverNameMatches := serverNameRegex.FindSubmatch(serverBlockContent)
@@ -168,7 +181,7 @@ func buildIndex(configPath string, content []byte, readInclude includeReader) *I
 		}
 
 		// Check if this server block has HTTPS redirect
-		hasRedirect := returnRegex.Match(serverBlockContent)
+		hasRedirect := returnRegex.Match(serverBlockRegex.Find(content[server.Start:server.End]))
 
 		// Collect listen directives from this server block and its includes
 		listenMatches := listenRegex.FindAllSubmatch(serverBlockContent, -1)
